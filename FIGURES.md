@@ -79,7 +79,7 @@ the fix just never made it back into the committed notebook cells.
 (S2's script score is meaningless pending the merged Fig2+S2 redesign --
 the committed reference came from the wrong notebook.)
 
-The 2026-11-26 Fig2/S3 redesign (sections transposed so latitude is the
+The 2026-11-29 Fig2/S3 redesign (sections transposed so latitude is the
 y axis; S3 panel letters fixed) intentionally diverges from the committed
 references, so the pre-redesign scores above no longer apply as the
 fidelity metric for these two figures — the redesign passed subagent
