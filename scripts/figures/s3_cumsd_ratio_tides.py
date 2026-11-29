@@ -26,12 +26,17 @@ Recorded deviations from the notebook (only these):
   plt.show() is not ported.
 - cell 17's comment lines are not ported (scripts carry no comments).
 
-Everything else is exactly as in the committed notebook, including its
-quirks: the scatter panels use letters[1..4] ("(b)".."(e)") although the paper
-caption letters them (a)-(d); "(e)" then also titles the first zonal-mean
-panel, so the letter (e) appears twice; the zonal-mean titles use the model
-KEYS ("(f) GLO36V1", "(g)GLO36V1NOTIDE") and panel (f) carries
-set_ylabel("Latitude"); the in-cell redefinition model=["GLO36","GLO36
+2026-11-26 redesign (coauthor request): (1) the zonal-mean trio (e)-(g) is
+transposed -- latitude is the y axis (south at the bottom, -60..60),
+wavelength the x axis (50..420 km), with sparse labels (ylabel "Latitude"
+on (e), xlabel "Wavelength" on (g); panel (f)'s now-redundant duplicate
+ylabel drops out); (2) the panel letters are fixed to match the paper
+caption: the four scatters are (a)-(d) (they were "(b)".."(e)"), the
+zonal-mean trio is (e)/(f)/(g) (the letter (e) used to appear twice, and
+"(e)"/"(g)" lacked their trailing space). Everything else is exactly as
+in the committed notebook, including its remaining quirks: the zonal-mean
+titles use the model KEYS ("(e) SWOT", "(f) GLO36V1", "(g) GLO36V1NOTIDE");
+the in-cell redefinition model=["GLO36","GLO36
 DE-TIDED","SWOT"] is kept although unused; the empty 60-degree latitude bin
 yields nan zonal means; the latindex 280-vs-282 alignment offset described
 in the _cumsd_helpers docstring applies to the Fb1 computation.
@@ -117,15 +122,15 @@ def main() -> None:
 
     fig.text(0.05, 0.75, '50-150 km', ha='center', fontsize=12, rotation=90)
     sc0 = plot_spectral_scatter(ax[0, 0], np.arange(0, 282), np.squeeze(psdsW[:, 0]), np.squeeze(psdsS[:, 0]),
-                                np.squeeze(psdsW[:, 2]), np.squeeze(psdsS[:, 2]), " ", model[0], letters[1])
+                                np.squeeze(psdsW[:, 2]), np.squeeze(psdsS[:, 2]), " ", model[0], letters[0])
     sc1 = plot_spectral_scatter(ax[0, 1], np.arange(0, 282), np.squeeze(psdsW[:, 1]), np.squeeze(psdsS[:, 1]),
-                                np.squeeze(psdsW[:, 2]), np.squeeze(psdsS[:, 2]), " ", model[1], letters[2])
+                                np.squeeze(psdsW[:, 2]), np.squeeze(psdsS[:, 2]), " ", model[1], letters[1])
 
     fig.text(0.05, 0.5, '150-350 km', ha='center', fontsize=12, rotation=90)
     sc0L = plot_spectral_scatter(ax[1, 0], np.arange(0, 282), np.squeeze(psdsWL[:, 0]), np.squeeze(psdsSL[:, 0]),
-                                 np.squeeze(psdsWL[:, 2]), np.squeeze(psdsSL[:, 2]), "SWOT", model[0], letters[3])
+                                 np.squeeze(psdsWL[:, 2]), np.squeeze(psdsSL[:, 2]), "SWOT", model[0], letters[2])
     sc1L = plot_spectral_scatter(ax[1, 1], np.arange(0, 282), np.squeeze(psdsWL[:, 1]), np.squeeze(psdsSL[:, 1]),
-                                 np.squeeze(psdsWL[:, 2]), np.squeeze(psdsSL[:, 2]), "SWOT", model[1], letters[4])
+                                 np.squeeze(psdsWL[:, 2]), np.squeeze(psdsSL[:, 2]), "SWOT", model[1], letters[3])
 
     gs_bottom = outer[1].subgridspec(
         1, 3,
@@ -162,26 +167,26 @@ def main() -> None:
     mymax = 1e-1
     norm = mcolors.LogNorm(vmin=mymin, vmax=mymax)
     imodel = 2
-    pc = ax_new[0, 0].pcolormesh(latpos, (1 / Wl), np.squeeze(Fb1[:, :, imodel]), norm=norm, shading='nearest', cmap='seismic')
-    ax_new[0, 0].set_ylabel("Wavelength")
-    ax_new[0, 0].set_xlim([-60, 60])
-    ax_new[0, 0].set_ylim([50, 420])
-    ax_new[0, 0].set_title("(e)" + models[imodel])
+    pc = ax_new[0, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fb1[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    ax_new[0, 0].set_ylabel("Latitude")
+    ax_new[0, 0].set_xlim([50, 420])
+    ax_new[0, 0].set_ylim([-60, 60])
+    ax_new[0, 0].set_title("(e) " + models[imodel])
     fig.colorbar(pc, ax=ax_new[0, 0])
 
     imodel = 0
-    pc = ax_new[0, 1].pcolormesh(latpos, (1 / Wl), np.squeeze(Fb1[:, :, imodel]), norm=norm, shading='nearest', cmap='seismic')
-    ax_new[0, 1].set_ylabel("Latitude")
-    ax_new[0, 1].set_xlim([-60, 60])
-    ax_new[0, 1].set_ylim([50, 420])
+    pc = ax_new[0, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fb1[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    ax_new[0, 1].set_xlim([50, 420])
+    ax_new[0, 1].set_ylim([-60, 60])
     ax_new[0, 1].set_title("(f) " + models[imodel])
     fig.colorbar(pc, ax=ax_new[0, 1])
 
     imodel = 1
-    pc = ax_new[0, 2].pcolormesh(latpos, (1 / Wl), np.squeeze(Fb1[:, :, imodel]), norm=norm, shading='nearest', cmap='seismic')
-    ax_new[0, 2].set_xlim([-60, 60])
-    ax_new[0, 2].set_ylim([50, 420])
-    ax_new[0, 2].set_title("(g)" + models[imodel])
+    pc = ax_new[0, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fb1[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    ax_new[0, 2].set_xlim([50, 420])
+    ax_new[0, 2].set_ylim([-60, 60])
+    ax_new[0, 2].set_xlabel("Wavelength")
+    ax_new[0, 2].set_title("(g) " + models[imodel])
     fig.colorbar(pc, ax=ax_new[0, 2])
 
     save(fig, cfg, "scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350")
