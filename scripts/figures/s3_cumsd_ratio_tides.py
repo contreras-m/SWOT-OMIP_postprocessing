@@ -26,7 +26,7 @@ Recorded deviations from the notebook (only these):
   plt.show() is not ported.
 - cell 17's comment lines are not ported (scripts carry no comments).
 
-2026-11-26 redesign (coauthor request): (1) the zonal-mean trio (e)-(g) is
+2026-11-29 redesign (coauthor request): (1) the zonal-mean trio (e)-(g) is
 transposed -- latitude is the y axis (south at the bottom, -60..60),
 wavelength the x axis (50..420 km), with sparse labels (ylabel "Latitude"
 on (e), xlabel "Wavelength" on (g); panel (f)'s now-redundant duplicate

@@ -26,7 +26,7 @@ Recorded deviations from the notebook (only these):
 - ZW/ZS/ZWL/ZSL (remap outputs of cells 9/10) are computed but unused by
   cell 13; kept because the notebook computes them.
 - cell 13's comment lines are not ported (scripts carry no comments).
-- 2026-11-26 axis redesign (coauthor request): the zonal sections (a)-(l)
+- 2026-11-29 axis redesign (coauthor request): the zonal sections (a)-(l)
   are transposed -- latitude is the y axis (south at the bottom, -60..60),
   wavelength the x axis (50..420 km) -- and the sparse axis labels follow
   (ylabel "Latitude" on (a)/(g), xlabel "Wavelength" on (g)-(l)); the
