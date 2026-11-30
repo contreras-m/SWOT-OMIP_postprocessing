@@ -17,13 +17,13 @@ manifest.
 | Figure | Paper repo file (tex-referenced) | Producer script | Notebook source (cells) | Status |
 |---|---|---|---|---|
 | Fig 1 | `Figures/agulhas_modelsswot.png` | `fig1_agulhas.py` | `region_plot_spectr_noonl_AG-Copy1-IMPR` (10) | ready |
-| Fig 2 | `Figures/scatter_global_cumration_modelSWOT2_V3_150-350.png` | `fig2_cumsd_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,10,12,13) | ready |
+| Fig 2 | `Figures/scatter_global_cumration_modelSWOT2_V3_150-350.png` | `fig2_cumsd_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,10,12,13) | ready — 2026-11-29 redesign: zonal sections transposed so latitude is the y axis (author-approved) |
 | Fig 3 | `Figures/meanlatratio_modelsswot_winter_v2.pdf` | `fig3_meanlat_winter.py` | `plotscale_ratioSWOT_meanlat_V3` (4,6,8,10,12) | ready (needs `data/Rossby_radius.nc`) |
 | Fig 4 | `Figures/winterslope_season_zonalaverage_V2_50-150.png` | `fig4_winterslope_zonal.py` | `plot_slope_onl_v3+tides` (4,5,7,9,12) | ready |
 | S1 | `Figures_SI/agulhas_spectrum_geomarperyear.png` | `s1_agulhas_geomar_peryear.py` | AG notebook (11) | ready |
 | S2 | `Figures_SI/scatter_global_cumspectrum_modelSWOT2_winter-summer_150-350.png` | `s2_cumspectrum_winter_summer.py` | `plot_cumpsd_scatterplt_SI` (5,7,9,10,13,14) | **superseded**: the committed file came from the wrong notebook (contreras-m, 2026-11-25) — the figure is being redesigned as a merged Fig2+S2 (Takaya's suggestion); this script gets retired when the merged producer lands |
-| S3 | `Figures_SI/scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350.png` | `s3_cumsd_ratio_tides.py` | `plot_cumpsd_ratio-scatter` (5,7,12,15,16,17) | ready |
-| S4 | `Figures_SI/cumspectrumratio_model_50-150.pdf` | `s4_cumratio_map.py` | `plot_cumratio_map` (contreras-m upload 9886daf: cells 4,6,8,10) | ready — **caption touch needed**: committed caption says "(a-e)", producer makes 6 panels (a-f) |
+| S3 | `Figures_SI/scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350.png` | `s3_cumsd_ratio_tides.py` | `plot_cumpsd_ratio-scatter` (5,7,12,15,16,17) | ready — 2026-11-29 redesign: sections transposed (latitude on y) + panel letters fixed to match the caption (author-approved) |
+| S4 | `Figures_SI/cumspectrumratio_model_50-150.pdf` | `s4_cumratio_map.py` | `plot_cumratio_map` (contreras-m upload 9886daf: cells 4,6,8,10) | ready — caption updated to (a-f) in the paper repo (2026-11-25) |
 | S5 | `Figures_SI/meanlatratio_modelsswot_summer_v2.pdf` | `s5_meanlat_summer.py` | plotscale (4,6,8,10,13) | ready (Rossby) |
 | S6 | `Figures_SI/ratioslope_season_model_50-150.pdf` | `s6_ratioslope.py` | slope notebook (4,5,7,9,11,13) | ready |
 | S7 | `Figures_SI/std_slope_season_model_winter_50-150.pdf` | `s7_std_slope_winter.py` | slope notebook (4,5,7,9,15) | ready |
@@ -79,7 +79,24 @@ the fix just never made it back into the committed notebook cells.
 (S2's script score is meaningless pending the merged Fig2+S2 redesign --
 the committed reference came from the wrong notebook.)
 
+The 2026-11-29 Fig2/S3 redesign (sections transposed so latitude is the
+y axis; S3 panel letters fixed) intentionally diverges from the committed
+references, so the pre-redesign scores above no longer apply as the
+fidelity metric for these two figures — the redesign passed subagent
+inspection + author approval instead, and its scatter panels are provably
+unchanged (the R2 sets are identical pre/post transposition, verified
+from the PDF text of both generations).
+
 ## NOTES — quirks resolved / kept (paper-impacting items for contreras-m)
+
+- **Fig 2 / S3 axis redesign — DONE (2026-11-29, author-approved)**: the
+  zonal sections in both figures are transposed so that latitude is the
+  y axis (south at the bottom, -60..60) and wavelength the x axis
+  (50-420 km, explicit ticks 100-400); the scatter panels are untouched.
+  S3's panel letters are fixed to match its caption — scatters (a)-(d),
+  zonal-mean trio (e)/(f)/(g); the duplicate "(e)" is gone and the
+  letter-spacing quirk with it. This closes the S3 lettering items on
+  contreras-m's fix list.
 
 - **S2 layout — RESOLVED (contreras-m, 2026-11-25)**: the committed SI file
   (map + colorbar + a single 2x5 scatter block) was produced from the wrong
@@ -88,10 +105,11 @@ the committed reference came from the wrong notebook.)
   appending the S2 scatterplots to the bottom of Fig 2); the
   caption-literal combined script (`s2_cumspectrum_winter_summer.py`) is a
   stopgap to retire once the merged producer lands.
-- **S4 caption**: the committed caption says "(a-e)"; the producer
-  (`plot_cumratio_map.ipynb`, contreras-m upload 9886daf, ported to
-  `s4_cumratio_map.py`) makes 6 panels, (a) SWOT -> (f) NOC025 — the SI
-  caption needs a touch during the sync round.
+- **S4 caption — RESOLVED (2026-11-25)**: the committed caption said
+  "(a-e)" but the producer (`plot_cumratio_map.ipynb`, contreras-m upload
+  9886daf, ported to `s4_cumratio_map.py`) makes 6 panels, (a) SWOT ->
+  (f) NOC025 — the paper repo caption now reads (a-f) (sync round 1,
+  paper commit cc917c1).
 - **GEOMAR year-less reads — RESOLVED (contreras-m, 2026-11-25)**: the
   intended design is the **3-year average**; the scripts now read per-year
   files and average explicitly (season 2 numerically unchanged -- the
