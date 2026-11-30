@@ -19,7 +19,7 @@ manifest.
 | Fig 1 | `Figures/agulhas_modelsswot.png` | `fig1_agulhas.py` | `region_plot_spectr_noonl_AG-Copy1-IMPR` (10) | ready |
 | Fig 2 | `Figures/scatter_global_cumration_modelSWOT2_V3_150-350.png` | `fig2_cumsd_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,10,12,13) | ready — 2026-11-29 redesign: zonal sections transposed so latitude is the y axis (author-approved) |
 | Fig 3 | `Figures/meanlatratio_modelsswot_winter_v2.pdf` | `fig3_meanlat_winter.py` | `plotscale_ratioSWOT_meanlat_V3` (4,6,8,10,12) | ready (needs `data/Rossby_radius.nc`) |
-| Fig 4 | `Figures/winterslope_season_zonalaverage_V2_50-150.png` | `fig4_winterslope_zonal.py` | `plot_slope_onl_v3+tides` (4,5,7,9,12) | ready |
+| Fig 4 | `Figures/winterslope_season_zonalaverage_V2_50-150.png` | `fig4_winterslope_zonal.py` | `plot_slope_onl_v3+tides` (4,5,7,9,12) | ready — 2026-11-29 redesign: (g)/(h) transposed, latitude on y (author-approved; matches Vergara et al. 2019) |
 | S1 | `Figures_SI/agulhas_spectrum_geomarperyear.png` | `s1_agulhas_geomar_peryear.py` | AG notebook (11) | ready |
 | S2 | `Figures_SI/scatter_global_cumspectrum_modelSWOT2_winter-summer_150-350.png` | `s2_cumspectrum_winter_summer.py` | `plot_cumpsd_scatterplt_SI` (5,7,9,10,13,14) | **superseded**: the committed file came from the wrong notebook (contreras-m, 2026-11-25) — the figure is being redesigned as a merged Fig2+S2 (Takaya's suggestion); this script gets retired when the merged producer lands |
 | S3 | `Figures_SI/scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350.png` | `s3_cumsd_ratio_tides.py` | `plot_cumpsd_ratio-scatter` (5,7,12,15,16,17) | ready — 2026-11-29 redesign: sections transposed (latitude on y) + panel letters fixed to match the caption (author-approved) |
@@ -79,13 +79,15 @@ the fix just never made it back into the committed notebook cells.
 (S2's script score is meaningless pending the merged Fig2+S2 redesign --
 the committed reference came from the wrong notebook.)
 
-The 2026-11-29 Fig2/S3 redesign (sections transposed so latitude is the
-y axis; S3 panel letters fixed) intentionally diverges from the committed
-references, so the pre-redesign scores above no longer apply as the
-fidelity metric for these two figures — the redesign passed subagent
-inspection + author approval instead, and its scatter panels are provably
-unchanged (the R2 sets are identical pre/post transposition, verified
-from the PDF text of both generations).
+The 2026-11-29 axis redesigns (Fig2/S3 sections transposed so latitude is
+the y axis, S3 panel letters fixed; Fig 4 (g)/(h) transposed the same way)
+intentionally diverge from the committed references, so the pre-redesign
+scores above no longer apply as the fidelity metric for these figures —
+each redesign passed subagent inspection + author approval instead, and
+the untouched parts are provably unchanged (Fig2/S3: identical R2 sets
+pre/post transposition, verified from the PDF text of both generations;
+Fig 4: maps (a)-(f) pixel-identical to the pre-redesign output, per the
+inspection report).
 
 ## NOTES — quirks resolved / kept (paper-impacting items for contreras-m)
 
@@ -97,6 +99,17 @@ from the PDF text of both generations).
   zonal-mean trio (e)/(f)/(g); the duplicate "(e)" is gone and the
   letter-spacing quirk with it. This closes the S3 lettering items on
   contreras-m's fix list.
+- **Fig 4 (g)/(h) axis redesign — DONE (2026-11-29, author-approved)**: the
+  two zonal-average slope panels are transposed to the same convention —
+  latitude on the y axis (south at the bottom, -70..60, explicit ticks
+  every 20 degrees; matplotlib auto-thinning otherwise drops to
+  -50/0/50), slope value on the x axis (1..8), and the 2/4/6 reference
+  lines become vertical (values kept at 2/4/6 per author choice). This
+  matches the Vergara et al. 2019 zonal-average convention (their Figs.
+  5d/7e: latitude vertical, slope horizontal, reference values as
+  vertical lines — they mark SQG 11/3 and QG 5). Maps (a)-(f), curves,
+  legend and titles are unchanged; the caption already describes (g,h)
+  and needs no tex change.
 
 - **S2 layout — RESOLVED (contreras-m, 2026-11-25)**: the committed SI file
   (map + colorbar + a single 2x5 scatter block) was produced from the wrong
