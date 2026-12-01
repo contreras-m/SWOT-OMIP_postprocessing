@@ -23,6 +23,11 @@ Recorded deviations from the notebook (only these):
 - plt.show() is replaced by save() writing <stem>.png + <stem>.pdf (300 dpi,
   tight bbox) under figures_out/ -- the notebook's commented savefig wrote a
   300 dpi PNG only (FigV2/winterslope_season_zonalaverage_V2_50-150.png).
+- 2026-11-29 axis redesign (coauthor request, matching the Vergara et al. 2019
+  zonal-average panels): panels (g)/(h) are transposed -- latitude is the
+  y axis (south at the bottom, -70..60) and the slope value the x axis
+  (1..8); the 2/4/6 reference lines become vertical; everything else
+  (curves, colors, linestyles, legend, titles, maps) is unchanged.
 """
 
 import argparse
@@ -104,28 +109,31 @@ def main() -> None:
     cbar.set_label("Ratio Slope spectra Winter/Summer")
 
     for i in range(len(colors)):
-        ax[3, 0].plot(lat_edges[:-1], np.nanmean(m_slopeW2[i, :, :], axis=1).T, label=model[i],
+        ax[3, 0].plot(np.nanmean(m_slopeW2[i, :, :], axis=1).T, lat_edges[:-1], label=model[i],
                       color=colors[i], linestyle=lsty[i])
-    ax[3, 0].set_xlabel("Latitude")
-    ax[3, 0].set_ylabel("Slope spectra")
+    ax[3, 0].set_ylabel("Latitude")
+    ax[3, 0].set_xlabel("Slope spectra")
     ax[3, 0].set_title('(g) Zonal average slope spectra winter')
-    ax[3, 0].set_ylim([1, 8])
-    ax[3, 0].set_xlim([-70, 60])
-    ax[3, 0].axhline(y=2, linestyle=':', linewidth=1)
-    ax[3, 0].axhline(y=4, linestyle=':', linewidth=1)
-    ax[3, 0].axhline(y=6, linestyle=':', linewidth=1)
+    ax[3, 0].set_xlim([1, 8])
+    ax[3, 0].set_ylim([-70, 60])
+    ax[3, 0].set_yticks([-60, -40, -20, 0, 20, 40, 60])
+    ax[3, 0].axvline(x=2, linestyle=':', linewidth=1)
+    ax[3, 0].axvline(x=4, linestyle=':', linewidth=1)
+    ax[3, 0].axvline(x=6, linestyle=':', linewidth=1)
 
     for i in range(len(colors)):
-        ax[3, 1].plot(lat_edges[:-1], np.nanmean(m_slopeS2[i, :, :], axis=1).T, label=model[i],
+        ax[3, 1].plot(np.nanmean(m_slopeS2[i, :, :], axis=1).T, lat_edges[:-1], label=model[i],
                       color=colors[i], linestyle=lsty[i])
     ax[3, 1].set_title('(h) Zonal average slope spectra summer')
-    ax[3, 1].set_xlabel("Latitude")
+    ax[3, 1].set_ylabel("Latitude")
+    ax[3, 1].set_xlabel("Slope spectra")
     ax[3, 1].legend(loc='upper right', handlelength=3, fontsize=5)
-    ax[3, 1].set_ylim([1, 8])
-    ax[3, 1].set_xlim([-70, 60])
-    ax[3, 1].axhline(y=2, linestyle=':', linewidth=1)
-    ax[3, 1].axhline(y=4, linestyle=':', linewidth=1)
-    ax[3, 1].axhline(y=6, linestyle=':', linewidth=1)
+    ax[3, 1].set_xlim([1, 8])
+    ax[3, 1].set_ylim([-70, 60])
+    ax[3, 1].set_yticks([-60, -40, -20, 0, 20, 40, 60])
+    ax[3, 1].axvline(x=2, linestyle=':', linewidth=1)
+    ax[3, 1].axvline(x=4, linestyle=':', linewidth=1)
+    ax[3, 1].axvline(x=6, linestyle=':', linewidth=1)
 
     save(fig, cfg, "winterslope_season_zonalaverage_V2_50-150")
     print(f"done ({cfg.reads} spectra reads)")
