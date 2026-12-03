@@ -186,6 +186,22 @@ store — or in the legacy DIVE store — are skipped (`--force` /
 `bin/verify_manifest.py` refreshes [`spectra_manifest.yaml`](spectra_manifest.yaml)
 by read-only probing of the stores.
 
+## Data-quality QC: flagged boxes (advanced)
+
+[`bin/flag_contaminated_boxes.py`](bin/flag_contaminated_boxes.py) scans the
+spectra cache and regenerates
+[`data/qc_flagged_boxes.md`](data/qc_flagged_boxes.md) — the single source of
+truth for the paper's flagged-box list (SI Text S3): boxes whose along-track
+spectra are dominated by macrotidal-shelf tides carried at full amplitude by
+the tidal runs on the swaths (Gulf of Alaska; Antarctic shelf/ice fronts) or
+by the winter sea-ice masking of the SWOT spectra in Antarctic embayments.
+The meanlat figures (paper Fig 3 / S5) use the per-band **median** so that a
+single flagged box cannot dominate a zonal band.
+
+```bash
+.venv/bin/python3 bin/flag_contaminated_boxes.py
+```
+
 ## Repository map
 
 | Path | What it is |
