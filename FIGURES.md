@@ -17,11 +17,11 @@ manifest.
 | Figure | Paper repo file (tex-referenced) | Producer script | Notebook source (cells) | Status |
 |---|---|---|---|---|
 | Fig 1 | `Figures/agulhas_modelsswot.png` | `fig1_agulhas.py` | `region_plot_spectr_noonl_AG-Copy1-IMPR` (10) | ready |
-| Fig 2 | `Figures/scatter_global_cumration_modelSWOT2_V3_150-350.png` | `fig2_cumsd_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,10,12,13) | ready — 2026-11-29 redesign: zonal sections transposed so latitude is the y axis (author-approved) |
+| Fig 2 | `Figures/scatter_global_cumspectrum_modelSWOT2_V4_50-350.png` | `fig2_cumsd_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,12,13) + `plot_cumpsd_scatterplt_SI` (5,9,10) | ready — 2026-12-03 redesign: scatter block switched to pooled cumulative spectra (former S2 content) with latitude/turbo coloring; map + ratio scatters moved to S2 (author-approved) |
 | Fig 3 | `Figures/meanlatratio_modelsswot_winter_v2.pdf` | `fig3_meanlat_winter.py` | `plotscale_ratioSWOT_meanlat_V3` (4,6,8,10,12) | ready (needs `data/Rossby_radius.nc`) — 2026-12-02: band statistic mean→median (contaminated boxes would dominate the arithmetic mean; see `data/qc_flagged_boxes.md`, author-approved) |
 | Fig 4 | `Figures/winterslope_season_zonalaverage_V2_50-150.png` | `fig4_winterslope_zonal.py` | `plot_slope_onl_v3+tides` (4,5,7,9,12) | ready — 2026-11-29 redesign: (g)/(h) transposed, latitude on y (author-approved; matches Vergara et al. 2019) |
 | S1 | `Figures_SI/agulhas_spectrum_geomarperyear.png` | `s1_agulhas_geomar_peryear.py` | AG notebook (11) | ready |
-| S2 | `Figures_SI/scatter_global_cumspectrum_modelSWOT2_winter-summer_150-350.png` | `s2_cumspectrum_winter_summer.py` | `plot_cumpsd_scatterplt_SI` (5,7,9,10,13,14) | **superseded**: the committed file came from the wrong notebook (contreras-m, 2026-11-25) — the figure is being redesigned as a merged Fig2+S2 (Takaya's suggestion); this script gets retired when the merged producer lands |
+| S2 | `Figures_SI/boxmap_cumratio_scatter_modelSWOT2_150-350.png` | `s2_boxmap_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,10,12,13) | ready — 2026-12-03 redesign: box map (a) + ratio scatters (b)-(k) relocated from Fig 2 (author-approved) |
 | S3 | `Figures_SI/scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350.png` | `s3_cumsd_ratio_tides.py` | `plot_cumpsd_ratio-scatter` (5,7,12,15,16,17) | ready — 2026-11-29 redesign: sections transposed (latitude on y) + panel letters fixed to match the caption (author-approved) |
 | S4 | `Figures_SI/cumspectrumratio_model_50-150.pdf` | `s4_cumratio_map.py` | `plot_cumratio_map` (contreras-m upload 9886daf: cells 4,6,8,10) | ready — caption updated to (a-f) in the paper repo (2026-11-25) |
 | S5 | `Figures_SI/meanlatratio_modelsswot_summer_v2.pdf` | `s5_meanlat_summer.py` | plotscale (4,6,8,10,13) | ready (Rossby) — 2026-12-02: band statistic mean→median (see Fig 3 row, `data/qc_flagged_boxes.md`) |
@@ -76,18 +76,21 @@ Notably the latindex fix *improved* Fig2 (0.965->0.968) and S3 (0.875->0.879):
 the committed figures were evidently generated with the skip already fixed,
 which matches contreras-m's recollection ("I thought I had fixed it") --
 the fix just never made it back into the committed notebook cells.
-(S2's script score is meaningless pending the merged Fig2+S2 redesign --
-the committed reference came from the wrong notebook.)
+(S2's old stopgap script and its committed reference are retired by the
+2026-12-03 restructure -- the reference was the wrong-notebook artifact
+carrying the pre-fix 280-box convention; see the NOTES.)
 
 The 2026-11-29 axis redesigns (Fig2/S3 sections transposed so latitude is
 the y axis, S3 panel letters fixed; Fig 4 (g)/(h) transposed the same way)
-intentionally diverge from the committed references, so the pre-redesign
-scores above no longer apply as the fidelity metric for these figures —
-each redesign passed subagent inspection + author approval instead, and
-the untouched parts are provably unchanged (Fig2/S3: identical R2 sets
-pre/post transposition, verified from the PDF text of both generations;
-Fig 4: maps (a)-(f) pixel-identical to the pre-redesign output, per the
-inspection report).
+and the 2026-12-03 Fig2/S2 restructure (scatter blocks swapped between the
+two figures, new latitude/turbo scatter coloring) intentionally diverge
+from the committed references, so the pre-redesign scores above no longer
+apply as the fidelity metric for these figures — each redesign passed
+subagent inspection + author approval instead, and the untouched parts are
+provably unchanged (Fig2/S3: identical R2 sets pre/post transposition,
+verified from the PDF text of both generations; Fig 4: maps (a)-(f)
+pixel-identical to the pre-redesign output; the 2026-12-03 relocation
+reproduces every ratio-scatter R2 exactly and the sections block verbatim).
 
 ## NOTES — quirks resolved / kept (paper-impacting items for contreras-m)
 
@@ -111,13 +114,40 @@ inspection report).
   legend and titles are unchanged; the caption already describes (g,h)
   and needs no tex change.
 
-- **S2 layout — RESOLVED (contreras-m, 2026-11-25)**: the committed SI file
-  (map + colorbar + a single 2x5 scatter block) was produced from the wrong
-  notebook; its layout is an accident, not a design. The figure will be
-  redesigned as a merged Fig2+S2 (Takaya's suggestion; contreras-m proposes
-  appending the S2 scatterplots to the bottom of Fig 2); the
-  caption-literal combined script (`s2_cumspectrum_winter_summer.py`) is a
-  stopgap to retire once the merged producer lands.
+- **S2 layout — RESOLVED (contreras-m, 2026-11-25) → SUPERSEDED by the
+  2026-12-03 restructure**: the committed SI file (map + colorbar + a single
+  2x5 scatter block) was produced from the wrong notebook; its layout was an
+  accident, not a design. The merged-Fig2+S2 proposal (append the S2
+  scatterplots to the bottom of Fig 2) was superseded by the 2026-11-30/12-03
+  meeting decisions — see the restructure note below; the stopgap
+  caption-literal script (`s2_cumspectrum_winter_summer.py`) is retired.
+- **Fig 2 / S2 restructure — DONE (2026-12-03, author-approved; meeting with
+  Takaya & contreras-m)**: Fig 2 KEEPS the zonal sections (a)-(l) and
+  switches its scatter block from the winter/summer ratio scatters to the
+  CUMULATIVE-SPECTRA scatters of the former S2 — the committed S2 b-k
+  structure: two rows (50-150 / 150-350 km) x five models, winter and summer
+  points POOLED per panel, one pooled R2 per panel, letters (m)-(v). Point
+  color = box-center latitude on turbo (author choice: a latitude colormap
+  that does not whiten near the equator), one shared horizontal "Latitude"
+  colorbar. The box map (former Fig 2 m) and the ratio scatters (former
+  panels n-w) form the new S2 (`s2_boxmap_ratio_scatter.py`, map (a) +
+  scatters (b)-(k), same skeleton as the old committed S2). R2 forensics:
+  the pooled R2 reproduce the committed S2 b-k values exactly for
+  150-350 km; for 50-150 km LLC4320/GLO36/GLO12 read 0.007/0.658/0.686 vs
+  the committed 0.030/0.656/0.685 — the committed values reproduce exactly
+  when geojson features 14/15 are dropped, i.e. the committed figure carried
+  the pre-fix 280-box (latindex skip) convention; the new figure uses the
+  current fixed 282-box convention, and the relocated ratio scatters
+  reproduce the former Fig 2 n-w R2 values exactly.
+- **Scatter axis-label/data crossing — pre-existing notebook quirk (kept
+  for fidelity)**: the notebook scatter helpers put the MODEL values on the
+  x axis while labeling it "SWOT", and the SWOT values on the y axis labeled
+  with the model name. It affects the ratio scatters (former Fig 2 n-w, now
+  S2 b-k), S3's scatters, and the committed S2; R2 values are unaffected
+  (symmetric in x/y). The new Fig 2 pooled panels replicate the committed
+  orientation. Fixing it everywhere (one-line data swap in
+  plot_spectral_scatter + a Fig2/S2/S3 regen) is a separate decision for
+  contreras-m.
 - **S4 caption — RESOLVED (2026-11-25)**: the committed caption said
   "(a-e)" but the producer (`plot_cumratio_map.ipynb`, contreras-m upload
   9886daf, ported to `s4_cumratio_map.py`) makes 6 panels, (a) SWOT ->
