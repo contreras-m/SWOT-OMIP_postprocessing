@@ -27,6 +27,14 @@ computation verbatim (incl. the MEDIAN band statistic, 2026-12-02) and
 carries the author-approved harmonization: ONE shared labeled colorbar
 (figstyle.MEANLAT_CBAR) instead of six unlabeled per-panel ones, a small
 "Rossby radius" legend on panel (a), and "Wavelength [km]" axis units.
+
+Review-fix round (2026-12-09, author-approved): the wavelength x axis is
+inverted (wavelength decreasing with x, the plot_psd/PSD-panel convention
+adopted paper-wide), carries the shared section tick set [100, 200, 300,
+400] km and the same light dashed grid as the Fig 2 sections; the shared
+colorbar becomes the S4/S6-style manual thin full-height cax at the right
+edge (fig.add_axes([0.92, 0.1, 0.01, 0.8]) + extend='both') instead of the
+space-stealing per-axes colorbar.
 """
 
 from __future__ import annotations
@@ -42,7 +50,7 @@ from matplotlib.lines import Line2D
 import xarray as xr
 
 import position_function as pf
-from figstyle import MEANLAT_CBAR
+from figstyle import CMAP_RATIO, MEANLAT_CBAR
 from _common import GEOJSON, rossby_file, save
 
 
@@ -209,11 +217,15 @@ def plot_meanlat(read, cfg, season, stem):
     for p, imodel in enumerate([5, 2, 1, 0, 3, 4]):
         r, c = divmod(p, 2)
         pc = ax[r, c].pcolormesh(1 / Wl, latpos, np.squeeze(Fmean[:, :, imodel]).T,
-                                 norm=norm, shading='nearest', cmap='seismic')
+                                 norm=norm, shading='nearest', cmap=CMAP_RATIO)
         ax[r, c].plot(np.abs(RoR), latR, color='y')
         ax[r, c].set_ylabel("Latitude")
         ax[r, c].set_ylim([-60, 60])
         ax[r, c].set_xlim([50, np.nanmax(1 / Wl)])
+        ax[r, c].invert_xaxis()
+        ax[r, c].set_xticks([100, 200, 300, 400])
+        ax[r, c].grid(True, ls="--", alpha=0.3)
+        ax[r, c].set_axisbelow(False)
         ax[r, c].set_title(f"({chr(ord('a') + p)}) " + modelslabel[imodel])
         if r == 2:
             ax[r, c].set_xlabel("Wavelength [km]")
@@ -221,7 +233,8 @@ def plot_meanlat(read, cfg, season, stem):
     ax[0, 0].legend(handles=[Line2D([0], [0], color='y', lw=2, label="Rossby radius")],
                     loc="upper right", framealpha=0.8)
 
-    cbar = fig.colorbar(pc, ax=ax, shrink=0.75, location="right", pad=0.02)
+    cbar_ax = fig.add_axes([0.92, 0.1, 0.01, 0.8])
+    cbar = fig.colorbar(pc, cax=cbar_ax, orientation='vertical', fraction=0.03, extend='both')
     cbar.set_label(MEANLAT_CBAR)
 
     save(fig, cfg, stem)

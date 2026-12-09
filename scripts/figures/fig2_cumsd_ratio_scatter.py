@@ -49,6 +49,11 @@ ratio" / "Std. of winter/summer ratio", killing the former trailing-space
 duplicate label), the band labels use the shared figstyle size, the section
 x axes read "Wavelength [km]", and the typography comes from src/figstyle.py
 via rcParams.
+
+Review-fix round (2026-12-09, author-approved): the section wavelength x
+axes are inverted (wavelength decreasing with x, the PSD-panel convention
+adopted paper-wide) and carry the same light dashed grid as the scatter
+panels.
 """
 
 import argparse
@@ -64,7 +69,7 @@ import numpy as np
 import matplotlib.colors as mcolors
 
 import position_function as pf
-from figstyle import CUM_RATIO_CBAR, CUM_RATIO_STD_CBAR, FS
+from figstyle import CMAP_RATIO, CUM_RATIO_CBAR, CUM_RATIO_STD_CBAR, FS
 from _region_helpers import reader_from
 from _cumsd_helpers import load_latindex, season_cum, season_spec
 
@@ -189,38 +194,38 @@ def main() -> None:
     mymax = 1e-1
     norm = mcolors.LogNorm(vmin=mymin, vmax=mymax)
     imodel = 5
-    pc = ax_new[0, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 0].set_ylabel("Latitude")
     ax_new[0, 0].set_xlim([50, 420])
     ax_new[0, 0].set_ylim([-60, 60])
     ax_new[0, 0].set_title("(a) " + model[imodel])
 
     imodel = 4
-    pc = ax_new[0, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 1].set_xlim([50, 420])
     ax_new[0, 1].set_ylim([-60, 60])
     ax_new[0, 1].set_title("(b) " + model[imodel])
 
     imodel = 1
-    pc = ax_new[0, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 2].set_ylim([-60, 60])
     ax_new[0, 2].set_xlim([50, 420])
     ax_new[0, 2].set_title("(c) " + model[imodel])
 
     imodel = 0
-    pc = ax_new[0, 3].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 3].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 3].set_xlim([50, 420])
     ax_new[0, 3].set_ylim([-60, 60])
     ax_new[0, 3].set_title("(d) " + model[imodel])
 
     imodel = 2
-    pc = ax_new[0, 4].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 4].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 4].set_xlim([50, 420])
     ax_new[0, 4].set_ylim([-60, 60])
     ax_new[0, 4].set_title("(e) " + model[imodel])
 
     imodel = 3
-    pc = ax_new[0, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 5].set_xlim([50, 420])
     ax_new[0, 5].set_ylim([-60, 60])
     ax_new[0, 5].set_title("(f) " + model[imodel])
@@ -233,7 +238,7 @@ def main() -> None:
     mymin = 0
     mymax = 2
     imodel = 5
-    pc = ax_new[1, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
+    pc = ax_new[1, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 0].set_ylabel("Latitude")
     ax_new[1, 0].set_xlabel("Wavelength [km]")
     ax_new[1, 0].set_xlim([50, 420])
@@ -241,35 +246,35 @@ def main() -> None:
     ax_new[1, 0].set_title("(g) " + model[imodel])
 
     imodel = 4
-    pc = ax_new[1, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
+    pc = ax_new[1, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 1].set_xlabel("Wavelength [km]")
     ax_new[1, 1].set_xlim([50, 420])
     ax_new[1, 1].set_ylim([-60, 60])
     ax_new[1, 1].set_title("(h) " + model[imodel])
 
     imodel = 1
-    pc = ax_new[1, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
+    pc = ax_new[1, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 2].set_xlabel("Wavelength [km]")
     ax_new[1, 2].set_ylim([-60, 60])
     ax_new[1, 2].set_xlim([50, 420])
     ax_new[1, 2].set_title("(i) " + model[imodel])
 
     imodel = 0
-    pc = ax_new[1, 3].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
+    pc = ax_new[1, 3].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 3].set_xlabel("Wavelength [km]")
     ax_new[1, 3].set_xlim([50, 420])
     ax_new[1, 3].set_ylim([-60, 60])
     ax_new[1, 3].set_title("(j) " + model[imodel])
 
     imodel = 2
-    pc = ax_new[1, 4].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
+    pc = ax_new[1, 4].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 4].set_xlim([50, 420])
     ax_new[1, 4].set_ylim([-60, 60])
     ax_new[1, 4].set_xlabel("Wavelength [km]")
     ax_new[1, 4].set_title("(k) " + model[imodel])
 
     imodel = 3
-    pc = ax_new[1, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
+    pc = ax_new[1, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 5].set_xlabel("Wavelength [km]")
     ax_new[1, 5].set_xlim([50, 420])
     ax_new[1, 5].set_ylim([-60, 60])
@@ -283,6 +288,9 @@ def main() -> None:
     for row in range(2):
         for col in range(6):
             ax_new[row, col].set_xticks([100, 200, 300, 400])
+            ax_new[row, col].invert_xaxis()
+            ax_new[row, col].grid(True, ls="--", alpha=0.3)
+            ax_new[row, col].set_axisbelow(False)
 
     gs_scatters = fig.add_gridspec(
         2, 5,

@@ -48,6 +48,15 @@ exactly as in the committed notebook, including its remaining quirks: the
 empty 60-degree latitude bin yields nan zonal means; the latindex
 280-vs-282 alignment offset described in the _cumsd_helpers docstring
 applies to the Fb1 computation.
+
+Review-fix round (2026-12-09, author-approved): the zonal-mean trio carries
+the "Wavelength [km]" x label on all three panels (e)-(g), its wavelength x
+axis is inverted (wavelength decreasing with x, the PSD-panel convention
+adopted paper-wide) with the shared section tick set [100, 200, 300, 400] km
+and the light dashed grid; the shared colorbar becomes a manual thin cax at
+the right edge placed from the trio geometry -- the former colorbar stole
+space from the trio row, which made the bottom row visibly narrower than
+the scatter rows.
 """
 
 import argparse
@@ -63,7 +72,7 @@ import numpy as np
 import matplotlib.colors as mcolors
 
 import position_function as pf
-from figstyle import CUM_RATIO_CBAR, FS
+from figstyle import CMAP_RATIO, CUM_RATIO_CBAR, FS
 from _region_helpers import reader_from
 from _cumsd_helpers import load_latindex, plot_spectral_scatter, remap, season_cum, season_spec
 
@@ -178,26 +187,42 @@ def main() -> None:
     mymax = 1e-1
     norm = mcolors.LogNorm(vmin=mymin, vmax=mymax)
     imodel = 2
-    pc = ax_new[0, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fb1[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fb1[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 0].set_ylabel("Latitude")
+    ax_new[0, 0].set_xlabel("Wavelength [km]")
     ax_new[0, 0].set_xlim([50, 420])
+    ax_new[0, 0].invert_xaxis()
+    ax_new[0, 0].set_xticks([100, 200, 300, 400])
+    ax_new[0, 0].grid(True, ls="--", alpha=0.3)
+    ax_new[0, 0].set_axisbelow(False)
     ax_new[0, 0].set_ylim([-60, 60])
     ax_new[0, 0].set_title("(e) " + model[imodel])
 
     imodel = 0
-    pc = ax_new[0, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fb1[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fb1[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
+    ax_new[0, 1].set_xlabel("Wavelength [km]")
     ax_new[0, 1].set_xlim([50, 420])
+    ax_new[0, 1].invert_xaxis()
+    ax_new[0, 1].set_xticks([100, 200, 300, 400])
+    ax_new[0, 1].grid(True, ls="--", alpha=0.3)
+    ax_new[0, 1].set_axisbelow(False)
     ax_new[0, 1].set_ylim([-60, 60])
     ax_new[0, 1].set_title("(f) " + model[imodel])
 
     imodel = 1
-    pc = ax_new[0, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fb1[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fb1[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 2].set_xlim([50, 420])
+    ax_new[0, 2].invert_xaxis()
+    ax_new[0, 2].set_xticks([100, 200, 300, 400])
+    ax_new[0, 2].grid(True, ls="--", alpha=0.3)
+    ax_new[0, 2].set_axisbelow(False)
     ax_new[0, 2].set_ylim([-60, 60])
     ax_new[0, 2].set_xlabel("Wavelength [km]")
     ax_new[0, 2].set_title("(g) " + model[imodel])
 
-    cbar = fig.colorbar(pc, ax=ax_new[0, :].tolist(), shrink=0.9, pad=0.02)
+    p_trio = ax_new[0, 0].get_position()
+    cbar_ax = fig.add_axes([0.92, p_trio.y0, 0.01, p_trio.height])
+    cbar = fig.colorbar(pc, cax=cbar_ax, orientation='vertical', fraction=0.03, extend='both')
     cbar.set_label(CUM_RATIO_CBAR)
 
     save(fig, cfg, "scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350")

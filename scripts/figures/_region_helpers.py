@@ -47,14 +47,18 @@ interpolation -- is kept EXACTLY as in the committed notebooks.
 
 Style harmonization (2026-12-09, author-approved): fonts/sizes come from
 src/figstyle.py (map title 12 bold; gridline labels 9), both variants share
-one inset size (figstyle.INSET_SIZE, formerly AG 0.08 / GS 0.065) and one
-inset wavelength-tick set (figstyle.INSET_WAVELENGTH_TICKS, formerly
-[50, 250, 100, 500]), and the inset plot_psd calls pass inset=True (tick
-labels 7) with xtick_show=False -- the tiny map insets carry ONLY the top
-wavelength tick band; at shared size 0.08 the bottom wavenumber digits
-overprinted the adjacent row's wavelength band in S10 and duplicated the
-information of the top band. The main panels (Fig 1 b-d, S1) keep both
-bands. Figure data, iteration order and legend anchors are unchanged.
+one inset size (figstyle.INSET_SIZE) and one inset wavelength-tick set
+(figstyle.INSET_WAVELENGTH_TICKS, formerly [50, 250, 100, 500]), and the
+inset plot_psd calls pass inset=True (tick labels 7). The main panels
+(Fig 1 b-c, S1) keep both bands.
+
+Review-fix round (2026-12-09, author-approved): the insets show BOTH tick
+bands again (xtick_show=True; the first harmonization pass had dropped the
+bottom wavenumber band, which the author found "bizarre") -- the shared
+inset size drops 0.08 -> 0.065 so the bottom digits clear the next row's
+wavelength band (S10 text layer: band gap 1.3 pt at 0.07, ~5.6 pt at
+0.065; 0.08 overprinted by 8 pt). Figure data, iteration order and
+legend anchors are unchanged.
 """
 
 from __future__ import annotations
@@ -201,7 +205,7 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
             pp2X.plot_psd(inset_ax, np.squeeze(np.array(freqJAS)).T, psds=Ra, unit="m2",
                           psd_labels=modellabel,
                           legend=True, bba_leg=(4.5, 2), colors=colors, lsts=lsts,
-                          xtick_show=False, ytick_show=True, xlabel_upper=False,
+                          xtick_show=True, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
                           wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),
@@ -211,7 +215,7 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
             pp2X.plot_psd(inset_ax, np.squeeze(np.array(freqJAS)).T, psds=Ra, unit="m2",
                           psd_labels=modellabel,
                           legend=False, colors=colors, lsts=lsts,
-                          xtick_show=False, ytick_show=True, xlabel_upper=False,
+                          xtick_show=True, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
                           wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),
@@ -402,7 +406,7 @@ def plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
             pp2X.plot_psd(inset_ax, np.squeeze(np.array(freqJAS)).T, psds=Ra, unit="m2",
                           psd_labels=modellabel,
                           legend=True, bba_leg=(-3, 1), colors=colors, lsts=lsts,
-                          xtick_show=False, ytick_show=True, xlabel_upper=False,
+                          xtick_show=True, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
                           wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),
@@ -412,7 +416,7 @@ def plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
             pp2X.plot_psd(inset_ax, np.squeeze(np.array(freqJAS)).T, psds=Ra, unit="m2",
                           psd_labels=modellabel,
                           legend=False, colors=colors, lsts=lsts,
-                          xtick_show=False, ytick_show=True, xlabel_upper=False,
+                          xtick_show=True, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
                           wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),

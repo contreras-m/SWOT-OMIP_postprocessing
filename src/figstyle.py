@@ -80,8 +80,19 @@ def model_style(keys):
 
 PSD_YLABEL = "PSD [m$^2$/(cy/km)]"
 
-INSET_SIZE = 0.08
+INSET_SIZE = 0.065
 INSET_WAVELENGTH_TICKS = np.array([50, 150, 500])
+
+# Review-fix round (2026-12-09, author-approved): both tick bands are shown
+# in the map insets again (xtick_show=True). Sizing against the S10 text
+# layer: at 0.08 the two bands overprint by 8 pt; at 0.07 the band gap is
+# 1.3 pt (< the 2 pt target); at 0.065 (the original GS inset size) it is
+# ~5.6 pt -- kept.
+
+S1_YEAR_COLORS = ["#000000", "#0072B2", "#E69F00", "#009E73"]  # Mean, 2021, 2022, 2023 (Okabe-Ito)
+
+CMAP_SLOPE = "viridis"   # Fig 4 a-f, S7-S9 slope / std maps (replaces the hsv rainbow)
+CMAP_RATIO = "seismic"   # diverging maps (Fig 2/S3 sections, Fig 3/S5, S4/S6 ratio maps)
 
 CUM_RATIO_CBAR = "Winter/summer ratio"
 CUM_RATIO_STD_CBAR = "Std. of winter/summer ratio"

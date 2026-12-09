@@ -15,6 +15,11 @@ interpolation grid Wl itself, whose reciprocal rounded to 3 decimals
 duplicated the "0.003" tick and collided "0.010"/"0.012"; the Wl
 interpolation grid is unchanged. Typography comes from src/figstyle.py
 via the vendored plot_psd (title 12 bold, labels 10, ticks 9).
+
+Review-fix round (2026-12-09, author-approved): the year colors are the
+colorblind-safe Okabe-Ito set from figstyle.S1_YEAR_COLORS (Mean black,
+2021 blue #0072B2, 2022 orange #E69F00, 2023 green #009E73), replacing the
+former saddlebrown/sandybrown/goldenrod/gold yellowish family.
 """
 
 import argparse
@@ -29,6 +34,7 @@ import numpy as np
 
 import position_function as pf
 import plot_psd1Xglobal1 as pp2X
+from figstyle import S1_YEAR_COLORS
 from _region_helpers import load_spectrum, reader_from
 
 
@@ -51,7 +57,7 @@ def main() -> None:
     FbF_A, FbSp_A, FbF_Ayr, FbSp_Ayr = load_spectrum(read, region_boxes, models, 'AMJ', 'OND', Wl)
 
     fig = plt.figure(figsize=(10, 8))
-    yr_colors = ['saddlebrown', 'sandybrown', 'goldenrod', 'gold']
+    yr_colors = S1_YEAR_COLORS
     yr_labels = ["Mean", "2021", "2022", "2023"]
 
     ax1 = fig.add_axes([0.1, 0.6, 0.3, 0.2])

@@ -106,6 +106,38 @@ reproduces every ratio-scatter R2 exactly and the sections block verbatim).
 
 ## NOTES — quirks resolved / kept (paper-impacting items for contreras-m)
 
+- **Review-fix round — DONE (2026-12-09, author-approved)**: second wave of
+  the harmonization, fixing the author's review comments on the regenerated
+  figures. (1) ONE wavelength-axis convention paper-wide: the heatmaps
+  (Fig2 a-l, Fig3/S5, S3 e-g) are inverted so wavelength DEcreases with x
+  everywhere (the PSD-panel convention), with the shared section tick set
+  [100, 200, 300, 400] km and the light dashed grid also used by the
+  scatters. (2) Fig1 restructured from four panels to three: (a) map,
+  (b) ANNUAL-MEAN spectrum (equal-weight mean of the four seasonal means;
+  two extra load_spectrum calls) and (c) winter/summer ratio (former panel
+  d) with plain-float y ticks (1/3, 1/2, 1, 2, 3; no 10^n offsets, minor
+  labels suppressed) and ylim [1/3, 3]; (b)/(c) are identical axes boxes
+  (author request: same aspect ratio). (3) Map insets (Fig1a/S10) show BOTH
+  tick bands again (xtick_show=True) at INSET_SIZE 0.065 (S10 text layer:
+  band gap 4.2 pt at 0.065, vs 1.3 pt at 0.07 and -8 pt at 0.08). (4)
+  Fig3/S5 colorbar is the S4/S6-style thin full-height cax ([0.92, 0.1,
+  0.01, 0.8]) instead of the space-stealing per-axes bar. (5) Fig4 a-f and
+  S7/S8/S9 render as pcolormesh + viridis (figstyle.CMAP_SLOPE; formerly
+  contourf + hsv rainbow), value ranges and integer ticks unchanged;
+  colormaps centralized in figstyle (CMAP_RATIO = seismic for the ratio
+  maps). (6) S1 year colors are colorblind-safe Okabe-Ito
+  (figstyle.S1_YEAR_COLORS: black/blue/orange/green; formerly the
+  brown-gold family). (7) S3: "Wavelength [km]" xlabel on all three trio
+  panels and a manual thin right-edge cax placed from the trio geometry
+  (the former colorbar stole space from the trio row, making the bottom
+  row narrower than the scatter rows). Verification: pytest 29 green;
+  text-layer probes (S10 band gap 4.2 pt; remaining bbox intersections
+  are pdftotext line-box padding, cross-checked against the committed
+  wave-1 PDFs); OCR subagent checklist PASS on all 11 regenerated figures;
+  contact sheets `figure_runs/review-fix-20261209/`. Paper: figures +
+  captions synced; Fig1 caption rewritten (annual mean + ratio panels),
+  main-text Fig-1 discussion re-pointed (slopes -> (b), seasonality ->
+  (c)), S1/S10 captions updated.
 - **Layout harmonization — DONE (2026-12-09, author-approved)**: all 14
   figures regenerated through `src/figstyle.py` (see Conventions). Beyond
   the typography and the model-color unification (GLO36 dashed /
@@ -123,9 +155,9 @@ reproduces every ratio-scatter R2 exactly and the sections block verbatim).
   colorbar "Model / SWOT ratio", a Rossby-radius legend in (a)); S4 renders
   through the shared `_slope_helpers.plot_fig2v` (same code as S6, its
   duplicated local map helper deleted); Fig4 (g) carries the same legend
-  as (h) (9 pt, compact handles); the tiny map insets (Fig1a/S10) share one
-  size (0.08) and show only the top wavelength tick band (at 0.08 the
-  bottom wavenumber digits overprinted the adjacent row's labels in S10).
+  as (h) (9 pt, compact handles); the tiny map insets (Fig1a/S10) share
+  one size and tick design (superseded by the review-fix round above:
+  both bands shown at 0.065).
   Verification: subagent OCR audit (font sizes measured from the PDF text
   layers; checklist PASS on all 14) + text-layer collision probes (0
   overlapping label pairs) + contact sheets
