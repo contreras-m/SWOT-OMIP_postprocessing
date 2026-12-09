@@ -41,6 +41,14 @@ Recorded deviations from those scripts (only these):
   (they belong to the old default-margin layout).
 - scatter panel letters run (m)-(v); axis ranges 1e-7..1e-1 with the R2
   annotation at (1e-6, 1e-2) as in the cumulative-spectra helper.
+
+2026-12-09 layout harmonization (author-approved): the R2 annotations render
+as superscript mathtext and the dashed 1:1 lines span exactly the axis
+limits; the two section colorbars are labeled distinctly ("Winter/summer
+ratio" / "Std. of winter/summer ratio", killing the former trailing-space
+duplicate label), the band labels use the shared figstyle size, the section
+x axes read "Wavelength [km]", and the typography comes from src/figstyle.py
+via rcParams.
 """
 
 import argparse
@@ -56,6 +64,7 @@ import numpy as np
 import matplotlib.colors as mcolors
 
 import position_function as pf
+from figstyle import CUM_RATIO_CBAR, CUM_RATIO_STD_CBAR, FS
 from _region_helpers import reader_from
 from _cumsd_helpers import load_latindex, season_cum, season_spec
 
@@ -89,14 +98,11 @@ def plot_scatter_cumspectrum_pooled_lat(ax, xW, xS, yW, yS, latc, latmin, latmax
     ax.set_yscale("log")
     ax.set_title(abc)
 
-    vmin = min(x_all.min(), y_all.min())
-    vmax = max(x_all.max(), y_all.max())
-
-    ax.plot([vmin, vmax], [vmin, vmax], "k--")
+    ax.plot([1e-7, 1e-1], [1e-7, 1e-1], "k--")
 
     ax.set_xlim(1e-7, 1e-1)
     ax.set_ylim(1e-7, 1e-1)
-    ax.text(x=1e-6, y=1e-2, s=f"R2 = {r_value:.3f}", weight="bold")
+    ax.text(x=1e-6, y=1e-2, s=f"$R^2$ = {r_value:.3f}", weight="bold", fontsize=FS.annot)
     ax.grid(True, which="both", ls="--", alpha=0.3)
     ax.set_xlabel(labelA)
     ax.set_ylabel(labelB)
@@ -217,40 +223,40 @@ def main() -> None:
     pc = ax_new[0, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
     ax_new[0, 5].set_xlim([50, 420])
     ax_new[0, 5].set_ylim([-60, 60])
-    ax_new[0, 5].set_title("(f) " + models[imodel])
+    ax_new[0, 5].set_title("(f) " + model[imodel])
 
     p_top = ax_new[0, 0].get_position()
     cbar_ax = fig.add_axes([0.92, p_top.y0 + 0.5 * p_top.height - 0.05, .01, 0.1])
     cbar = fig.colorbar(pc, cax=cbar_ax, orientation='vertical', fraction=0.02, extend='both')
-    cbar.set_label("Winter/Summer ratio")
+    cbar.set_label(CUM_RATIO_CBAR)
 
     mymin = 0
     mymax = 2
     imodel = 5
     pc = ax_new[1, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
     ax_new[1, 0].set_ylabel("Latitude")
-    ax_new[1, 0].set_xlabel("Wavelength")
+    ax_new[1, 0].set_xlabel("Wavelength [km]")
     ax_new[1, 0].set_xlim([50, 420])
     ax_new[1, 0].set_ylim([-60, 60])
     ax_new[1, 0].set_title("(g) " + model[imodel])
 
     imodel = 4
     pc = ax_new[1, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
-    ax_new[1, 1].set_xlabel("Wavelength")
+    ax_new[1, 1].set_xlabel("Wavelength [km]")
     ax_new[1, 1].set_xlim([50, 420])
     ax_new[1, 1].set_ylim([-60, 60])
     ax_new[1, 1].set_title("(h) " + model[imodel])
 
     imodel = 1
     pc = ax_new[1, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
-    ax_new[1, 2].set_xlabel("Wavelength")
+    ax_new[1, 2].set_xlabel("Wavelength [km]")
     ax_new[1, 2].set_ylim([-60, 60])
     ax_new[1, 2].set_xlim([50, 420])
     ax_new[1, 2].set_title("(i) " + model[imodel])
 
     imodel = 0
     pc = ax_new[1, 3].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
-    ax_new[1, 3].set_xlabel("Wavelength")
+    ax_new[1, 3].set_xlabel("Wavelength [km]")
     ax_new[1, 3].set_xlim([50, 420])
     ax_new[1, 3].set_ylim([-60, 60])
     ax_new[1, 3].set_title("(j) " + model[imodel])
@@ -259,12 +265,12 @@ def main() -> None:
     pc = ax_new[1, 4].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
     ax_new[1, 4].set_xlim([50, 420])
     ax_new[1, 4].set_ylim([-60, 60])
-    ax_new[1, 4].set_xlabel("Wavelength")
+    ax_new[1, 4].set_xlabel("Wavelength [km]")
     ax_new[1, 4].set_title("(k) " + model[imodel])
 
     imodel = 3
     pc = ax_new[1, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
-    ax_new[1, 5].set_xlabel("Wavelength")
+    ax_new[1, 5].set_xlabel("Wavelength [km]")
     ax_new[1, 5].set_xlim([50, 420])
     ax_new[1, 5].set_ylim([-60, 60])
     ax_new[1, 5].set_title("(l) " + model[imodel])
@@ -272,7 +278,7 @@ def main() -> None:
     p_bottom = ax_new[1, 0].get_position()
     cbar_ax = fig.add_axes([0.92, p_bottom.y0 + 0.5 * p_bottom.height - 0.05, .01, 0.1])
     cbar = fig.colorbar(pc, cax=cbar_ax, orientation='vertical', fraction=0.02, extend='both')
-    cbar.set_label("Winter/Summer ratio ")
+    cbar.set_label(CUM_RATIO_STD_CBAR)
 
     for row in range(2):
         for col in range(6):
@@ -329,8 +335,8 @@ def main() -> None:
     p_row0 = ax[0, 0].get_position()
     p_row1 = ax[1, 0].get_position()
 
-    fig.text(0.010, p_row0.y0 + 0.5 * p_row0.height, '50-150 km', ha='center', fontsize=14, rotation=90)
-    fig.text(0.010, p_row1.y0 + 0.5 * p_row1.height, '150-350 km', ha='center', fontsize=14, rotation=90)
+    fig.text(0.010, p_row0.y0 + 0.5 * p_row0.height, '50-150 km', ha='center', fontsize=FS.band, rotation=90, va='center')
+    fig.text(0.010, p_row1.y0 + 0.5 * p_row1.height, '150-350 km', ha='center', fontsize=FS.band, rotation=90, va='center')
 
     cbar_ax = fig.add_axes([0.12, 0.40, .8, 0.01])
     cbar = fig.colorbar(sc0, cax=cbar_ax, orientation='horizontal', fraction=0.02, extend='both')

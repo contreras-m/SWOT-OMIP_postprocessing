@@ -35,11 +35,18 @@ Recorded deviations from the notebook/src code (only these):
   positions indexing a 280-long list against 282-long per-box lists. latindex
   now covers all 282 features. The 60-degree latitude bin remains empty
   (nan zonal means + RuntimeWarning), as in the notebooks.
+
+Style harmonization (2026-12-09, author-approved): the R2 annotation renders
+as "R2" superscript mathtext, and the dashed 1:1 line spans exactly the axis
+limits instead of the data range (it previously leaked past the axes into
+the inter-panel gaps). Sizes come from src/figstyle.py via rcParams.
 """
 
 import json
 
 import numpy as np
+
+from figstyle import FS
 
 
 def _read_season(read, season, box, models):
@@ -225,14 +232,11 @@ def plot_spectral_scatter(ax, k_list, specAW_list, specAS_list, specBW_list,
     ax.set_yscale("log")
     ax.set_title(abc)
 
-    vmin = min(x_all.min(), y_all.min())
-    vmax = max(x_all.max(), y_all.max())
-
-    ax.plot([vmin, vmax], [vmin, vmax], "k--")
+    ax.plot([vmin1, vmax1], [vmin1, vmax1], "k--")
 
     ax.set_xlim(vmin1, vmax1)
     ax.set_ylim(vmin1, vmax1)
-    ax.text(x=1.2e-1, y=0.7e1, s=f"R2 = {r_value:.3f}", weight="bold")
+    ax.text(x=1.2e-1, y=0.7e1, s=f"$R^2$ = {r_value:.3f}", weight="bold", fontsize=FS.annot)
     ax.grid(True, which="both", ls="--", alpha=0.3)
     ax.set_xlabel(labelA)
     ax.set_ylabel(labelB)
@@ -278,14 +282,11 @@ def plot_spectral_scatter_cumspectrum(ax, k_list, specAW_list, specBW_list,
     ax.set_yscale("log")
     ax.set_title(abc)
 
-    vmin = min(x_all.min(), y_all.min())
-    vmax = max(x_all.max(), y_all.max())
-
-    ax.plot([vmin, vmax], [vmin, vmax], "k--")
+    ax.plot([vmin1, vmax1], [vmin1, vmax1], "k--")
 
     ax.set_xlim(vmin1, vmax1)
     ax.set_ylim(vmin1, vmax1)
-    ax.text(x=1e-6, y=1e-2, s=f"R2 = {r_value:.3f}", weight="bold")
+    ax.text(x=1e-6, y=1e-2, s=f"$R^2$ = {r_value:.3f}", weight="bold", fontsize=FS.annot)
     ax.grid(True, which="both", ls="--", alpha=0.3)
     ax.set_xlabel(labelA)
     ax.set_ylabel(labelB)

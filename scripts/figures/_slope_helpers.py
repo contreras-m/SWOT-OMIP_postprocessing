@@ -40,6 +40,7 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 
 import cum_sp_onl_season_v3 as cs
+from figstyle import FS
 from _common import GEOJSON
 
 
@@ -141,6 +142,8 @@ def plot_fig(ax, imodel, lon_edges, lat_edges, ZW, valmin, valmax, model, posx, 
     )
     ax[posx, posy].set_title(abc + model[imodel])
     ax[posx, posy] = ax[posx, posy].gridlines(draw_labels=True, linewidth=0.2)
+    ax[posx, posy].xlabel_style = {'size': FS.tick}
+    ax[posx, posy].ylabel_style = {'size': FS.tick}
     ax[posx, posy].bottom_labels = True
     ax[posx, posy].top_labels = False
     ax[posx, posy].right_labels = False
@@ -164,14 +167,16 @@ def plot_fig2v(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model,
         cmap='seismic',
         transform=ccrs.PlateCarree()
     )
-    ax[posx, posy].text(30, 60, f"Boxes >1: {box_pos[imodel]}", transform=ccrs.PlateCarree(),
-                       fontsize=8, fontweight='bold',
+    ax[posx, posy].text(30, 60, f"Boxes >1: {box_pos[imodel]:.0f}", transform=ccrs.PlateCarree(),
+                       fontsize=FS.annot, fontweight='bold',
                        bbox=dict(facecolor='white', alpha=0.6, edgecolor='none'))
-    ax[posx, posy].text(30, 40, f"Boxes <1: {box_neg[imodel]}", transform=ccrs.PlateCarree(),
-                       fontsize=8, fontweight='bold',
+    ax[posx, posy].text(30, 40, f"Boxes <1: {box_neg[imodel]:.0f}", transform=ccrs.PlateCarree(),
+                       fontsize=FS.annot, fontweight='bold',
                        bbox=dict(facecolor='white', alpha=0.6, edgecolor='none'))
     ax[posx, posy].set_title(abc + model[imodel])
     ax[posx, posy] = ax[posx, posy].gridlines(draw_labels=True, linewidth=0.2)
+    ax[posx, posy].xlabel_style = {'size': FS.tick}
+    ax[posx, posy].ylabel_style = {'size': FS.tick}
     ax[posx, posy].bottom_labels = True
     ax[posx, posy].top_labels = False
     ax[posx, posy].right_labels = False

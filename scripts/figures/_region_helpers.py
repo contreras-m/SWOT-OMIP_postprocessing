@@ -44,6 +44,17 @@ Everything else -- iteration order, the 50-600 km log-log clipping, the
 hemisphere-dependent ratio (north: JFM/JAS, south: JAS/JFM), the
 load_spectrum per-year GEOMAR accumulation and the region-mean
 interpolation -- is kept EXACTLY as in the committed notebooks.
+
+Style harmonization (2026-12-09, author-approved): fonts/sizes come from
+src/figstyle.py (map title 12 bold; gridline labels 9), both variants share
+one inset size (figstyle.INSET_SIZE, formerly AG 0.08 / GS 0.065) and one
+inset wavelength-tick set (figstyle.INSET_WAVELENGTH_TICKS, formerly
+[50, 250, 100, 500]), and the inset plot_psd calls pass inset=True (tick
+labels 7) with xtick_show=False -- the tiny map insets carry ONLY the top
+wavelength tick band; at shared size 0.08 the bottom wavenumber digits
+overprinted the adjacent row's wavelength band in S10 and duplicated the
+information of the top band. The main panels (Fig 1 b-d, S1) keep both
+bands. Figure data, iteration order and legend anchors are unchanged.
 """
 
 from __future__ import annotations
@@ -55,6 +66,7 @@ from pathlib import Path
 
 import numpy as np
 
+from figstyle import FS, INSET_SIZE, INSET_WAVELENGTH_TICKS
 import plot_psd1Xglobal1 as pp2X
 
 
@@ -104,11 +116,11 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
     )
     gl.top_labels = False
     gl.right_labels = False
-    gl.xlabel_style = {'size': 10}
-    gl.ylabel_style = {'size': 10}
+    gl.xlabel_style = {'size': FS.tick}
+    gl.ylabel_style = {'size': FS.tick}
     gl.xlines = False
     gl.ylines = False
-    ax.set_title(region_name, fontsize=15, fontweight="bold", color="black")
+    ax.set_title(region_name, fontsize=FS.title, fontweight="bold", color="black")
     ax.add_feature(cfeature.LAND, zorder=10, facecolor="lightgray")
     ax.add_feature(cfeature.COASTLINE)
 
@@ -125,7 +137,7 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
             ccrs.PlateCarree().transform_point(lon_c, lat_c, ccrs.PlateCarree())
         )
         x_fig, y_fig = fig.transFigure.inverted().transform((x_fig, y_fig))
-        w, h = 0.08, 0.08
+        w, h = INSET_SIZE, INSET_SIZE
 
         wlmin = 50
         wlmax = 600
@@ -189,22 +201,22 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
             pp2X.plot_psd(inset_ax, np.squeeze(np.array(freqJAS)).T, psds=Ra, unit="m2",
                           psd_labels=modellabel,
                           legend=True, bba_leg=(4.5, 2), colors=colors, lsts=lsts,
-                          xtick_show=True, ytick_show=True, xlabel_upper=False,
+                          xtick_show=False, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
-                          wavelength_ticks=np.array([50, 250, 100, 500]),
+                          wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),
                           plot_transparent=False, slope=False,
-                          scaleX='log', scaleY='log')
+                          scaleX='log', scaleY='log', inset=True)
         else:
             pp2X.plot_psd(inset_ax, np.squeeze(np.array(freqJAS)).T, psds=Ra, unit="m2",
                           psd_labels=modellabel,
                           legend=False, colors=colors, lsts=lsts,
-                          xtick_show=True, ytick_show=True, xlabel_upper=False,
+                          xtick_show=False, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
-                          wavelength_ticks=np.array([50, 250, 100, 500]),
+                          wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),
                           plot_transparent=False, slope=False,
-                          scaleX='log', scaleY='log')
+                          scaleX='log', scaleY='log', inset=True)
         ibox = ibox + 1
         plt.axhline(y=1, color='gray', linestyle='--')
         inset_ax.set_ylim([1e-1, 1e1])
@@ -305,11 +317,11 @@ def plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
     )
     gl.top_labels = False
     gl.right_labels = False
-    gl.xlabel_style = {'size': 10}
-    gl.ylabel_style = {'size': 10}
+    gl.xlabel_style = {'size': FS.tick}
+    gl.ylabel_style = {'size': FS.tick}
     gl.xlines = False
     gl.ylines = False
-    ax.set_title(region_name, fontsize=15, fontweight="bold", color="black")
+    ax.set_title(region_name, fontsize=FS.title, fontweight="bold", color="black")
     ax.add_feature(cfeature.LAND, zorder=10, facecolor="lightgray")
     ax.add_feature(cfeature.COASTLINE)
 
@@ -326,7 +338,7 @@ def plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
             ccrs.PlateCarree().transform_point(lon_c, lat_c, ccrs.PlateCarree())
         )
         x_fig, y_fig = fig.transFigure.inverted().transform((x_fig, y_fig))
-        w, h = 0.065, 0.065
+        w, h = INSET_SIZE, INSET_SIZE
 
         wlmin = 50
         wlmax = 600
@@ -390,22 +402,22 @@ def plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
             pp2X.plot_psd(inset_ax, np.squeeze(np.array(freqJAS)).T, psds=Ra, unit="m2",
                           psd_labels=modellabel,
                           legend=True, bba_leg=(-3, 1), colors=colors, lsts=lsts,
-                          xtick_show=True, ytick_show=True, xlabel_upper=False,
+                          xtick_show=False, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
-                          wavelength_ticks=np.array([50, 250, 100, 500]),
+                          wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),
                           plot_transparent=False, slope=False,
-                          scaleX='log', scaleY='log')
+                          scaleX='log', scaleY='log', inset=True)
         else:
             pp2X.plot_psd(inset_ax, np.squeeze(np.array(freqJAS)).T, psds=Ra, unit="m2",
                           psd_labels=modellabel,
                           legend=False, colors=colors, lsts=lsts,
-                          xtick_show=True, ytick_show=True, xlabel_upper=False,
+                          xtick_show=False, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
-                          wavelength_ticks=np.array([50, 250, 100, 500]),
+                          wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),
                           plot_transparent=False, slope=False,
-                          scaleX='log', scaleY='log')
+                          scaleX='log', scaleY='log', inset=True)
         ibox = ibox + 1
         plt.axhline(y=1, color='gray', linestyle='--')
         inset_ax.set_ylim([1e-1, 1e1])

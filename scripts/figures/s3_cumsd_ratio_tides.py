@@ -33,13 +33,21 @@ on (e), xlabel "Wavelength" on (g); panel (f)'s now-redundant duplicate
 ylabel drops out); (2) the panel letters are fixed to match the paper
 caption: the four scatters are (a)-(d) (they were "(b)".."(e)"), the
 zonal-mean trio is (e)/(f)/(g) (the letter (e) used to appear twice, and
-"(e)"/"(g)" lacked their trailing space). Everything else is exactly as
-in the committed notebook, including its remaining quirks: the zonal-mean
-titles use the model KEYS ("(e) SWOT", "(f) GLO36V1", "(g) GLO36V1NOTIDE");
-the in-cell redefinition model=["GLO36","GLO36
-DE-TIDED","SWOT"] is kept although unused; the empty 60-degree latitude bin
-yields nan zonal means; the latindex 280-vs-282 alignment offset described
-in the _cumsd_helpers docstring applies to the Fb1 computation.
+"(e)"/"(g)" lacked their trailing space).
+
+2026-12-09 layout harmonization (author-approved): the zonal-mean trio uses
+the display model names ("(f) GLO36", "(g) GLO36-DETIDED"; formerly the raw
+KEYS "GLO36V1"/"GLO36V1NOTIDE") and ONE shared labeled colorbar
+(figstyle.CUM_RATIO_CBAR; formerly three unlabeled per-panel ones); the
+scatter-grid spacing no longer collides the (c)/(d) titles with the (a)/(b)
+x-tick labels; the band labels are placed from the axes geometry (as in
+Fig 2/S2) at the shared figstyle size; the R2 annotations render as
+superscript mathtext; the section x axis reads "Wavelength [km]"; the
+typography comes from src/figstyle.py via rcParams. Everything else is
+exactly as in the committed notebook, including its remaining quirks: the
+empty 60-degree latitude bin yields nan zonal means; the latindex
+280-vs-282 alignment offset described in the _cumsd_helpers docstring
+applies to the Fb1 computation.
 """
 
 import argparse
@@ -55,6 +63,7 @@ import numpy as np
 import matplotlib.colors as mcolors
 
 import position_function as pf
+from figstyle import CUM_RATIO_CBAR, FS
 from _region_helpers import reader_from
 from _cumsd_helpers import load_latindex, plot_spectral_scatter, remap, season_cum, season_spec
 
@@ -110,7 +119,7 @@ def main() -> None:
 
     gs_middle = outer[0].subgridspec(
         2, 2,
-        hspace=0.3,
+        hspace=0.45,
         wspace=0.3
     )
 
@@ -120,13 +129,15 @@ def main() -> None:
         for j in range(2):
             ax[i, j] = fig.add_subplot(gs_middle[i, j])
 
-    fig.text(0.05, 0.75, '50-150 km', ha='center', fontsize=12, rotation=90)
+    p_row0 = ax[0, 0].get_position()
+    fig.text(0.04, p_row0.y0 + 0.5 * p_row0.height, '50-150 km', ha='center', fontsize=FS.band, rotation=90, va='center')
     sc0 = plot_spectral_scatter(ax[0, 0], np.arange(0, 282), np.squeeze(psdsW[:, 0]), np.squeeze(psdsS[:, 0]),
                                 np.squeeze(psdsW[:, 2]), np.squeeze(psdsS[:, 2]), " ", model[0], letters[0])
     sc1 = plot_spectral_scatter(ax[0, 1], np.arange(0, 282), np.squeeze(psdsW[:, 1]), np.squeeze(psdsS[:, 1]),
                                 np.squeeze(psdsW[:, 2]), np.squeeze(psdsS[:, 2]), " ", model[1], letters[1])
 
-    fig.text(0.05, 0.5, '150-350 km', ha='center', fontsize=12, rotation=90)
+    p_row1 = ax[1, 0].get_position()
+    fig.text(0.04, p_row1.y0 + 0.5 * p_row1.height, '150-350 km', ha='center', fontsize=FS.band, rotation=90, va='center')
     sc0L = plot_spectral_scatter(ax[1, 0], np.arange(0, 282), np.squeeze(psdsWL[:, 0]), np.squeeze(psdsSL[:, 0]),
                                  np.squeeze(psdsWL[:, 2]), np.squeeze(psdsSL[:, 2]), "SWOT", model[0], letters[2])
     sc1L = plot_spectral_scatter(ax[1, 1], np.arange(0, 282), np.squeeze(psdsWL[:, 1]), np.squeeze(psdsSL[:, 1]),
@@ -161,7 +172,7 @@ def main() -> None:
             Fb1[:, i, kmod] = np.array(Fb0 / k)
         kmod = kmod + 1
 
-    model = ["GLO36", "GLO36 DE-TIDED", "SWOT"]
+    model = ["GLO36", "GLO36-DETIDED", "SWOT"]
 
     mymin = 1e1
     mymax = 1e-1
@@ -171,23 +182,23 @@ def main() -> None:
     ax_new[0, 0].set_ylabel("Latitude")
     ax_new[0, 0].set_xlim([50, 420])
     ax_new[0, 0].set_ylim([-60, 60])
-    ax_new[0, 0].set_title("(e) " + models[imodel])
-    fig.colorbar(pc, ax=ax_new[0, 0])
+    ax_new[0, 0].set_title("(e) " + model[imodel])
 
     imodel = 0
     pc = ax_new[0, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fb1[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
     ax_new[0, 1].set_xlim([50, 420])
     ax_new[0, 1].set_ylim([-60, 60])
-    ax_new[0, 1].set_title("(f) " + models[imodel])
-    fig.colorbar(pc, ax=ax_new[0, 1])
+    ax_new[0, 1].set_title("(f) " + model[imodel])
 
     imodel = 1
     pc = ax_new[0, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fb1[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
     ax_new[0, 2].set_xlim([50, 420])
     ax_new[0, 2].set_ylim([-60, 60])
-    ax_new[0, 2].set_xlabel("Wavelength")
-    ax_new[0, 2].set_title("(g) " + models[imodel])
-    fig.colorbar(pc, ax=ax_new[0, 2])
+    ax_new[0, 2].set_xlabel("Wavelength [km]")
+    ax_new[0, 2].set_title("(g) " + model[imodel])
+
+    cbar = fig.colorbar(pc, ax=ax_new[0, :].tolist(), shrink=0.9, pad=0.02)
+    cbar.set_label(CUM_RATIO_CBAR)
 
     save(fig, cfg, "scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350")
     print(f"done ({cfg.reads} spectra reads)")

@@ -28,6 +28,17 @@ Recorded deviations from the notebook (only these):
   y axis (south at the bottom, -70..60) and the slope value the x axis
   (1..8); the 2/4/6 reference lines become vertical; everything else
   (curves, colors, linestyles, legend, titles, maps) is unchanged.
+
+2026-12-09 layout harmonization (author-approved): model colors/linestyles
+come from src/figstyle.py -- GLO36 green dashed, GLO36-DETIDED lime solid
+(formerly both green, dotted/solid), LLC4320 pink dashed (formerly dotted)
+-- the notebook-leftover 8th linestyle entry is gone; both (g) and (h)
+carry the legend (formerly (h) only, at 5 pt), with compact handles
+(handlelength 2) so the longest entry clears the neighboring panel's
+rotated ylabel; the map colorbar label is
+"Spectral slope (winter)" (the old "Ratio Slope spectra Winter/Summer"
+was a leftover from the S6 ratio figure -- the maps are winter slopes)
+with integer ticks; typography comes from figstyle via rcParams.
 """
 
 import argparse
@@ -43,6 +54,7 @@ import numpy as np
 import cartopy.crs as ccrs
 
 import position_function as pf
+from figstyle import FS, SLOPE_WINTER_CBAR, model_style
 from _region_helpers import reader_from
 from _slope_helpers import load_slope_maps, plot_fig
 
@@ -59,10 +71,8 @@ def main() -> None:
     m_slopeW2, m_slopeS2, s_slopeW2, s_slopeS2 = load_slope_maps(read, selected,
                                                                 north_boxes, south_boxes)
 
-    model = ["GLO12", "GLO36", "GLO36-DETIDED", "NOC12", "NOC025", "LLC4320", "SWOT"]
-    lsty = ['dashdot', 'dotted', 'solid', 'solid', 'solid', 'dotted', 'solid', 'solid']
-
-    colors = ["#E6194B", "#3CB44B", "#3CB44B", "#FFE119", "#4363D8", "pink", "k"]
+    model_keys = ["GLO12V4", "GLO36V1", "GLO36V1NOTIDE", "NOC12", "NOC025", "LLC4320", "SWOT"]
+    colors, lsty, model = model_style(model_keys)
 
     lon_edges = np.arange(-180, 181, 10)
     lat_edges = np.arange(-90, 91, 10)
@@ -106,7 +116,8 @@ def main() -> None:
 
     cbar_ax = fig.add_axes([0.92, 0.1, 0.01, .8])
     cbar = fig.colorbar(mesh, cax=cbar_ax, orientation='vertical', fraction=0.02, extend='both')
-    cbar.set_label("Ratio Slope spectra Winter/Summer")
+    cbar.set_label(SLOPE_WINTER_CBAR)
+    cbar.set_ticks(np.arange(valmin, valmax, 1))
 
     for i in range(len(colors)):
         ax[3, 0].plot(np.nanmean(m_slopeW2[i, :, :], axis=1).T, lat_edges[:-1], label=model[i],
@@ -120,6 +131,8 @@ def main() -> None:
     ax[3, 0].axvline(x=2, linestyle=':', linewidth=1)
     ax[3, 0].axvline(x=4, linestyle=':', linewidth=1)
     ax[3, 0].axvline(x=6, linestyle=':', linewidth=1)
+    ax[3, 0].legend(loc='upper right', handlelength=2, handletextpad=0.4,
+                    borderaxespad=2.0, fontsize=FS.legend, framealpha=0.9)
 
     for i in range(len(colors)):
         ax[3, 1].plot(np.nanmean(m_slopeS2[i, :, :], axis=1).T, lat_edges[:-1], label=model[i],
@@ -127,7 +140,8 @@ def main() -> None:
     ax[3, 1].set_title('(h) Zonal average slope spectra summer')
     ax[3, 1].set_ylabel("Latitude")
     ax[3, 1].set_xlabel("Slope spectra")
-    ax[3, 1].legend(loc='upper right', handlelength=3, fontsize=5)
+    ax[3, 1].legend(loc='upper right', handlelength=2, handletextpad=0.4,
+                    borderaxespad=2.0, fontsize=FS.legend, framealpha=0.9)
     ax[3, 1].set_xlim([1, 8])
     ax[3, 1].set_ylim([-70, 60])
     ax[3, 1].set_yticks([-60, -40, -20, 0, 20, 40, 60])

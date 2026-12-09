@@ -24,6 +24,12 @@ Recorded deviations from the notebook (only these):
 - plt.show() is replaced by save() writing <stem>.png + <stem>.pdf (300 dpi,
   tight bbox) under figures_out/ -- the notebook's commented savefig wrote a
   300 dpi PNG only (FigV2/ratioslope_season_model_50-150.png).
+
+2026-12-09 layout harmonization (author-approved): the colorbar label is
+"Winter/summer ratio of spectral slope" (formerly "Ratio slope spectra
+winter"; wording now matches the S4/S6 captions and the S4 label), the
+Boxes >1 / Boxes <1 annotations print integer counts (formerly "196.0"),
+and the typography comes from src/figstyle.py via rcParams.
 """
 
 import argparse
@@ -39,6 +45,7 @@ import numpy as np
 import cartopy.crs as ccrs
 
 import position_function as pf
+from figstyle import SLOPE_RATIO_CBAR
 from _region_helpers import reader_from
 from _slope_helpers import load_slope_maps, plot_fig2v
 
@@ -90,7 +97,7 @@ def main() -> None:
 
     cbar_ax = fig.add_axes([0.92, 0.1, 0.01, .8])
     cbar = fig.colorbar(mesh, cax=cbar_ax, orientation='vertical', fraction=0.03, extend='both')
-    cbar.set_label("Ratio slope spectra winter")
+    cbar.set_label(SLOPE_RATIO_CBAR)
 
     save(fig, cfg, "ratioslope_season_model_50-150")
     print(f"done ({cfg.reads} spectra reads)")

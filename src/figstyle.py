@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Shared figure style: fonts, sizes, model colors, label texts.
+
+Single source of truth for the look of every paper figure (the
+scripts/figures/ producers and the vendored src/plot_psd1Xglobal1.py).
+Change a value here and it propagates to the whole paper + SI on the next
+regeneration (layout-harmonization round, 2026-12-09, author-approved).
+
+Locked hierarchy (2026-12-09): DejaVu Sans (matplotlib's default sans-serif
+family, per AGU's sans-serif figure guidance); panel titles and panel letters
+12 bold; axis labels 10; tick labels 9 (7 inside the tiny map insets); legend
+9; rotated band labels 12; in-panel annotations 9 bold; box-index digits 6.
+
+Canonical model colors/linestyles for every LINE plot (Fig 1 a-d, Fig 4 g/h,
+S10 insets): GLO36 = #3CB44B dashed, GLO36-DETIDED = lime solid; the tidal
+runs (GLO36, LLC4320) are dashed, the data-assimilation run (GLO12)
+dash-dotted, the free-running non-tidal runs solid.
+
+widetrax note: when the widetrax>=1.2 import swap retires the vendored
+plot_psd1Xglobal1.py, carry these constants upstream with it.
+"""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import matplotlib as mpl
+import numpy as np
+
+
+FS = SimpleNamespace(
+    title=12,    # panel titles / panel letters (bold)
+    label=10,    # axis labels
+    tick=9,     # tick labels (main panels, maps, colorbars)
+    tick_i=7,   # tick labels inside the tiny map insets
+    legend=9,   # legend text
+    band=12,    # rotated band/row labels ("50-150 km")
+    annot=9,    # in-panel annotations (R2, box counts) (bold)
+    index=6,    # box-index digits on the S2 map
+)
+
+RC_PARAMS = {
+    "font.family": "sans-serif",
+    "font.sans-serif": ["DejaVu Sans", "Helvetica", "Arial", "sans-serif"],
+    "mathtext.fontset": "dejavusans",
+    "font.size": 10,
+    "axes.titlesize": FS.title,
+    "axes.titleweight": "bold",
+    "axes.labelsize": FS.label,
+    "xtick.labelsize": FS.tick,
+    "ytick.labelsize": FS.tick,
+    "legend.fontsize": FS.legend,
+}
+
+
+def apply_style():
+    """Apply the paper-wide rcParams (called on _common import)."""
+    mpl.rcParams.update(RC_PARAMS)
+
+
+MODELS = {
+    "GLO12V4": {"label": "GLO12", "color": "#E6194B", "linestyle": "dashdot"},
+    "GLO36V1": {"label": "GLO36", "color": "#3CB44B", "linestyle": "dashed"},
+    "GLO36V1NOTIDE": {"label": "GLO36-DETIDED", "color": "#00FF00", "linestyle": "solid"},
+    "NOC12": {"label": "NOC12", "color": "#FFE119", "linestyle": "solid"},
+    "NOC025": {"label": "NOC025", "color": "#4363D8", "linestyle": "solid"},
+    "LLC4320": {"label": "LLC4320", "color": "#FFC0CB", "linestyle": "dashed"},
+    "GEOMAR": {"label": "GEOMAR", "color": "#F58231", "linestyle": "solid"},
+    "SWOT": {"label": "SWOT", "color": "#000000", "linestyle": "solid"},
+}
+
+
+def model_style(keys):
+    """(colors, linestyles, labels) lists for the given model keys."""
+    colors = [MODELS[k]["color"] for k in keys]
+    linestyles = [MODELS[k]["linestyle"] for k in keys]
+    labels = [MODELS[k]["label"] for k in keys]
+    return colors, linestyles, labels
+
+
+PSD_YLABEL = "PSD [m$^2$/(cy/km)]"
+
+INSET_SIZE = 0.08
+INSET_WAVELENGTH_TICKS = np.array([50, 150, 500])
+
+CUM_RATIO_CBAR = "Winter/summer ratio"
+CUM_RATIO_STD_CBAR = "Std. of winter/summer ratio"
+CUM_RATIO_MAP_CBAR = "Winter/summer ratio of cumulative spectra"
+SLOPE_RATIO_CBAR = "Winter/summer ratio of spectral slope"
+SLOPE_WINTER_CBAR = "Spectral slope (winter)"
+SLOPE_SUMMER_CBAR = "Spectral slope (summer)"
+SLOPE_STD_WINTER_CBAR = "Std. of spectral slope (winter)"
+SLOPE_STD_SUMMER_CBAR = "Std. of spectral slope (summer)"
+MEANLAT_CBAR = "Model / SWOT ratio"
+BOX_INDEX_CBAR = "Box index"

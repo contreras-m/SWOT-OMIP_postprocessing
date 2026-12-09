@@ -4,9 +4,10 @@ import scipy.signal as signal
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, NullLocator
 
+from figstyle import FS, PSD_YLABEL
 from matplotlib.ticker import FuncFormatter
-def plot_psd(ax, freqs, psds, unit, psd_labels, title=None,legend=True,loc_leg="best",bba_leg=(1,1), xtick_show=True, ytick_show=True, xlabel_upper=True,xlabel_lower=True, ylabel=True, savefig=False, filename=None,plot_transparent=False, colors=None, lsts=None, max_horizontal_gridsize=None, wavelength_ticks = np.array([5, 10, 25, 50, 100, 1000]),slope=True,scaleX='log', scaleY='log',
-             ylabelname=f"PSD [m2/(cy/km)$]",xlabelname_bottom="Wavenumber [$cy/km$]", xlabelname_upper="Wavelength [$km$]"):
+def plot_psd(ax, freqs, psds, unit, psd_labels, title=None,legend=True,loc_leg="best",bba_leg=(1,1), xtick_show=True, ytick_show=True, xlabel_upper=True,xlabel_lower=True, ylabel=True, savefig=False, filename=None,plot_transparent=False, colors=None, lsts=None, max_horizontal_gridsize=None, wavelength_ticks = np.array([5, 10, 25, 50, 100, 1000]),slope=True,scaleX='log', scaleY='log', inset=False,
+             ylabelname=None,xlabelname_bottom="Wavenumber [$cy/km$]", xlabelname_upper="Wavelength [$km$]"):
     """
     Plots the Power Spectral Density (PSD) on a logarithmic scale.
     
@@ -90,7 +91,8 @@ def plot_psd(ax, freqs, psds, unit, psd_labels, title=None,legend=True,loc_leg="
 
     #ax.set_ylim(1e-7, 1e2)
     if ylabel==True:
-        ax.set_ylabel(ylabelname, fontsize=8, fontweight="bold", color="black")
+        ax.set_ylabel(ylabelname if ylabelname is not None else PSD_YLABEL,
+                       fontsize=FS.label, color="black")
 
     ax.xaxis.set_label_position("top")
     ax.xaxis.tick_top()
@@ -135,7 +137,7 @@ def plot_psd(ax, freqs, psds, unit, psd_labels, title=None,legend=True,loc_leg="
     ax.xaxis.set_minor_locator(NullLocator())
 
     ax.set_xticklabels([
-        f"{k:.3f}" for k in k_ticks
+        f"{k:.3f}".rstrip("0").rstrip(".") for k in k_ticks
     ])
 
     #ax.set_xlabel(r"Wavenumber [rad km$^{-1}$]")
@@ -143,7 +145,7 @@ def plot_psd(ax, freqs, psds, unit, psd_labels, title=None,legend=True,loc_leg="
     ax.xaxis.set_label_position("bottom")
 
     if xlabel_lower==True:
-        ax.set_xlabel(xlabelname_bottom, fontsize=8, fontweight="bold", color="black")
+        ax.set_xlabel(xlabelname_bottom, fontsize=FS.label, color="black")
 
 # ==========================================================
 # TOP AXIS: wavelength
@@ -170,13 +172,14 @@ def plot_psd(ax, freqs, psds, unit, psd_labels, title=None,legend=True,loc_leg="
     #ax_top.set_xlabel("Wavelength [km]")
 
     ax.grid(True, which="both")
-    ax.tick_params(axis="x", labelsize=7)
-    ax_top.tick_params(axis="x", labelsize=7)
+    ticksize = FS.tick_i if inset else FS.tick
+    ax.tick_params(axis="x", labelsize=ticksize)
+    ax_top.tick_params(axis="x", labelsize=ticksize)
 
     # Upper axis
     ax_top.tick_params(
         axis="x",
-        labelsize=7,
+        labelsize=ticksize,
         pad=2
     )
 
@@ -184,8 +187,7 @@ def plot_psd(ax, freqs, psds, unit, psd_labels, title=None,legend=True,loc_leg="
     if xlabel_upper==True:
         ax_top.set_xlabel(
             xlabelname_upper,
-            fontweight="bold",
-            fontsize=8,
+            fontsize=FS.label,
             labelpad=8
         )
 
@@ -208,11 +210,10 @@ def plot_psd(ax, freqs, psds, unit, psd_labels, title=None,legend=True,loc_leg="
 
     # Set the title if provided
     if title:
-        ax.set_title(title, fontsize=15, fontweight="bold", color="black")
+        ax.set_title(title, fontsize=FS.title, fontweight="bold", color="black")
 
     if xtick_show==False:
         ax.set_xticks([])
-        ax2.set_xticks([])
 
     if ytick_show==False:
         ax.set_yticks([])

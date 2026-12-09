@@ -18,11 +18,32 @@ figures; flagged for the record, not fixed):
   (the stored spectra share one wavenumber grid, so the notebook's later
   np.interp against these JFM grids is consistent);
 - imodelref is hard-coded models.index("SWOT") regardless of modelref.
+
+plot_meanlat (added 2026-12-09, layout-harmonization round) is the shared
+figure body of fig3_meanlat_winter.py and s5_meanlat_summer.py: the two
+notebook figure cells (12 winter / 13 summer) were near-identical scripts,
+so a change to one now propagates to the twin. It keeps the notebook
+computation verbatim (incl. the MEDIAN band statistic, 2026-12-02) and
+carries the author-approved harmonization: ONE shared labeled colorbar
+(figstyle.MEANLAT_CBAR) instead of six unlabeled per-panel ones, a small
+"Rossby radius" legend on panel (a), and "Wavelength [km]" axis units.
 """
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
+
+import matplotlib.colors as mcolors
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+
+import xarray as xr
+
+import position_function as pf
+from figstyle import MEANLAT_CBAR
+from _common import GEOJSON, rossby_file, save
 
 
 def ratio_model(read, models, selected, wlmin, wlmax, north_boxes, south_boxes,
@@ -103,3 +124,105 @@ def ratio_model(read, models, selected, wlmin, wlmax, north_boxes, south_boxes,
             F[imod].append(freq_filtered)
 
     return R, F
+
+
+def plot_meanlat(read, cfg, season, stem):
+    """The shared Fig 3 / S5 body (notebook cells 4, 6, 8, 10 + figure cell
+    12/13): boxes, per-box model/SWOT ratios, Rossby radius, latitude bins,
+    zonal-median panels, shared labeled colorbar, save under <stem>."""
+    north_boxes, south_boxes = pf.position_boxes_northsouth(GEOJSON)
+    selected = pf.position_boxes(GEOJSON)
+
+    models = ["GLO12V4", "GLO36V1", "GLO36V1NOTIDE", "NOC12", "NOC025", "LLC4320", "SWOT"]
+    wmin = 50
+    wmax = 500
+    R, F = ratio_model(read, models, selected, wmin, wmax, north_boxes,
+                       south_boxes, "JFM", "JAS", season, "SWOT")
+
+    rf = rossby_file()
+    print(f"Rossby radius file: {rf}")
+    dng = xr.open_dataset(rf)
+    c1 = dng['c1'][:].data
+    latR = dng['lat'][:].data
+    dng.close()
+
+    omega = 7.292e-5
+    f = 2 * omega * np.sin(np.deg2rad(latR))
+
+    RoR = np.nanmean(c1 / f, axis=0) / 1000
+
+    poslatR = np.where((latR >= -3) & (latR <= 3))
+    RoR[poslatR] = np.nan
+
+    with open(GEOJSON) as fj:
+        data = json.load(fj)
+
+    latboxes = []
+    latpos = np.arange(-70, 61, 10)
+
+    for i, feature in enumerate(data["features"]):
+        coords = feature["geometry"]["coordinates"][0]
+        first_lat = coords[0][1]
+        latboxes.append(first_lat)
+
+    latindex = []
+    for i in latpos:
+        latindex.append(np.where(latboxes == i))
+
+    print(latindex[0])
+
+    modelslabel = ["GLO12", "GLO36", "GLO36-DETIDED", "NOC12", "NOC025", "LLC4320"]
+    models = ["GLO12V4", "GLO36V1", "GLO36V1NOTIDE", "NOC12", "NOC025", "LLC4320"]
+
+    F2 = F[models[0]]
+    Wl = np.squeeze(F2[0])
+
+    Fmean = np.zeros((len(Wl), len(latindex), len(models)))
+    Fstd = np.zeros((len(Wl), len(latindex), len(models)))
+
+    kmod = 0
+    for imodel in models:
+        RM = R[imodel]
+        for i in range(len(latindex)):
+            k = 0
+            pos = latindex[i][0]
+
+            F_interp = []
+
+            for ilat in pos:
+                F_interp.append(
+                    np.interp(Wl, np.squeeze(F2[ilat]), np.squeeze(RM[ilat]))
+                )
+                k += 1
+            F_interp = np.array(F_interp)
+            Fmean[:, i, kmod] = np.median(F_interp, axis=0)
+            Fstd[:, i, kmod] = np.std(F_interp, axis=0)
+
+        kmod = kmod + 1
+
+    mymin = 1e2
+    mymax = 1e-2
+    norm = mcolors.LogNorm(vmin=mymin, vmax=mymax)
+
+    fig, ax = plt.subplots(3, 2, figsize=(12, 12))
+
+    for p, imodel in enumerate([5, 2, 1, 0, 3, 4]):
+        r, c = divmod(p, 2)
+        pc = ax[r, c].pcolormesh(1 / Wl, latpos, np.squeeze(Fmean[:, :, imodel]).T,
+                                 norm=norm, shading='nearest', cmap='seismic')
+        ax[r, c].plot(np.abs(RoR), latR, color='y')
+        ax[r, c].set_ylabel("Latitude")
+        ax[r, c].set_ylim([-60, 60])
+        ax[r, c].set_xlim([50, np.nanmax(1 / Wl)])
+        ax[r, c].set_title(f"({chr(ord('a') + p)}) " + modelslabel[imodel])
+        if r == 2:
+            ax[r, c].set_xlabel("Wavelength [km]")
+
+    ax[0, 0].legend(handles=[Line2D([0], [0], color='y', lw=2, label="Rossby radius")],
+                    loc="upper right", framealpha=0.8)
+
+    cbar = fig.colorbar(pc, ax=ax, shrink=0.75, location="right", pad=0.02)
+    cbar.set_label(MEANLAT_CBAR)
+
+    save(fig, cfg, stem)
+    print(f"done ({cfg.reads} spectra reads)")

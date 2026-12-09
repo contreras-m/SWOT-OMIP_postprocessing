@@ -12,6 +12,18 @@ committed paper figures carried (`*_patched.pdf` / `*_labeled.pdf`). No
 manual finishing anywhere; acceptance is visual (contact sheets) plus this
 manifest.
 
+Style (locked 2026-12-09, layout-harmonization round): one shared style
+module, **`src/figstyle.py`**, is the single source of truth for the
+paper-wide typography (DejaVu Sans; panel titles 12 bold, axis labels 10,
+ticks 9, inset ticks 7, legend 9, band labels 12, annotations 9 bold), the
+canonical model color/linestyle map used by every line plot (Fig 1 a-d,
+Fig 4 g/h, S10: GLO36 green dashed, GLO36-DETIDED lime solid), the shared
+colorbar label texts, and the map-inset geometry. It is applied on
+`_common` import and read by the vendored `src/plot_psd1Xglobal1.py`, so a
+change there propagates to every figure on the next regeneration. When the
+widetrax swap (PR #3) retires the vendored plotter, carry these constants
+upstream with it.
+
 ## Manifest
 
 | Figure | Paper repo file (tex-referenced) | Producer script | Notebook source (cells) | Status |
@@ -94,6 +106,32 @@ reproduces every ratio-scatter R2 exactly and the sections block verbatim).
 
 ## NOTES — quirks resolved / kept (paper-impacting items for contreras-m)
 
+- **Layout harmonization — DONE (2026-12-09, author-approved)**: all 14
+  figures regenerated through `src/figstyle.py` (see Conventions). Beyond
+  the typography and the model-color unification (GLO36 dashed /
+  GLO36-DETIDED lime solid across Fig1/Fig4 g-h/S10; captions updated), the
+  round fixed the text defects the OCR audit found: PSD unit label "m2" +
+  stray "$" -> "m$^2$" (Fig1/S1); "R2" -> "R²" (Fig2/S2/S3); the
+  wrong-season colorbar labels on S8/S9 ("winter" -> "summer", the fix
+  contreras-m had offered); Fig4's colorbar mislabel ("Ratio ..." on slope
+  maps -> "Spectral slope (winter)"); S4/S6 colorbar wording + integer box
+  counts (no trailing ".0"); S1's duplicated/colliding tick labels; S3's
+  (c)/(d)-title vs (a)/(b)-tick collision and the trio titles now using
+  display names ("GLO36"/"GLO36-DETIDED", not the raw keys); band labels
+  vertically centered in Fig2/S2/S3. Structural changes: Fig3/S5 are true
+  twins now (shared `_meanlat_helpers.plot_meanlat`, ONE shared labeled
+  colorbar "Model / SWOT ratio", a Rossby-radius legend in (a)); S4 renders
+  through the shared `_slope_helpers.plot_fig2v` (same code as S6, its
+  duplicated local map helper deleted); Fig4 (g) carries the same legend
+  as (h) (9 pt, compact handles); the tiny map insets (Fig1a/S10) share one
+  size (0.08) and show only the top wavelength tick band (at 0.08 the
+  bottom wavenumber digits overprinted the adjacent row's labels in S10).
+  Verification: subagent OCR audit (font sizes measured from the PDF text
+  layers; checklist PASS on all 14) + text-layer collision probes (0
+  overlapping label pairs) + contact sheets
+  (`figure_runs/harmonization-20261209/`). S6's identical (a)=(c) box
+  counts (116/166) were verified to be a genuine data coincidence, not a
+  copy-paste bug.
 - **Fig 2 / S3 axis redesign — DONE (2026-11-29, author-approved)**: the
   zonal sections in both figures are transposed so that latitude is the
   y axis (south at the bottom, -60..60) and wavelength the x axis

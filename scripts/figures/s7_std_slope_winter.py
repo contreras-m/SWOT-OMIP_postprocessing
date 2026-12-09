@@ -23,6 +23,12 @@ Recorded deviations from the notebook (only these):
 - plt.show() is replaced by save() writing <stem>.png + <stem>.pdf (300 dpi,
   tight bbox) under figures_out/ -- the notebook's commented savefig wrote a
   300 dpi PNG only (FigV2/std_slope_season_model_winter_50-150.png).
+
+2026-12-09 layout harmonization (author-approved): the colorbar label is
+"Std. of spectral slope (winter)" (matching the S7 caption; formerly
+"Slope spectra winter", which omitted the std) with integer ticks
+(formerly the 0.75-step contourf defaults), and the typography comes from
+src/figstyle.py via rcParams.
 """
 
 import argparse
@@ -38,6 +44,7 @@ import numpy as np
 import cartopy.crs as ccrs
 
 import position_function as pf
+from figstyle import SLOPE_STD_WINTER_CBAR
 from _region_helpers import reader_from
 from _slope_helpers import load_slope_maps, plot_fig
 
@@ -79,7 +86,8 @@ def main() -> None:
 
     cbar_ax = fig.add_axes([0.92, 0.1, 0.01, .8])
     cbar = fig.colorbar(mesh, cax=cbar_ax, orientation='vertical', fraction=0.03, extend='both')
-    cbar.set_label("Slope spectra winter")
+    cbar.set_label(SLOPE_STD_WINTER_CBAR)
+    cbar.set_ticks(np.arange(valmin, valmax, 1))
 
     save(fig, cfg, "std_slope_season_model_winter_50-150")
     print(f"done ({cfg.reads} spectra reads)")

@@ -11,6 +11,12 @@ variable names (FbW = JFM, FbS = JAS) follow northern conventions; panel
 (d) ratio is JAS/JFM (aural winter/summer). GEOMAR reads the local cache
 per-year files; the year-less JAS reads are the disclosed stand-ins
 (figure_cache/GLOBALv2/GEOMAR/_yearless_provenance.md).
+
+2026-12-09 layout harmonization (author-approved): model colors/linestyles/
+labels come from src/figstyle.py (the canonical paper-wide map; for this
+figure's model set they are identical to the committed palette), and the
+typography (title 12 bold, labels 10, ticks 9) comes from figstyle via
+_common + the vendored plot_psd.
 """
 
 import argparse
@@ -25,6 +31,7 @@ import numpy as np
 
 import position_function as pf
 import plot_psd1Xglobal1 as pp2X
+from figstyle import model_style
 from _region_helpers import load_spectrum, plot_boxspectrum, reader_from
 
 
@@ -37,17 +44,7 @@ def main() -> None:
 
     # --------------------- notebook cell 10 variables ---------------------
     models = ["GLO12V4", "GLO36V1", "NOC12", "NOC025", "LLC4320", "GEOMAR", "SWOT"]
-    modellabel = ["GLO12", "GLO36", "NOC12", "NOC025", "LLC4320", "GEOMAR", "SWOT"]
-    lst = ['dashdot', 'dashed', 'solid', 'solid', 'dashed', 'solid', 'solid']
-    colors = [
-        "#E6194B",   # red
-        "#3CB44B",   # green
-        "#FFE119",   # yellow
-        "#4363D8",   # blue
-        "pink",      # purple
-        "#F58231",
-        "k",
-    ]
+    colors, lst, modellabel = model_style(models)
     regcoordA = [0, 50, -50, -20]  # lon_min, lon_max, lat_min, lat_max
 
     selected, region_boxes = pf.position_boxes(_common.GEOJSON, regcoord=regcoordA)

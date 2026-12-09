@@ -27,6 +27,12 @@ Recorded deviations from that script (only these):
 - the band fig.text labels, the map title letter, and the "Boxes Index"
   colorbar are placed from the axes geometry (get_position) of the
   explicit-margin gridspecs; the former plt.tight_layout calls are dropped.
+
+2026-12-09 layout harmonization (author-approved): the R2 annotations render
+as superscript mathtext and the dashed 1:1 lines span exactly the axis
+limits (via the shared _cumsd_helpers), the band labels and box-index digits
+use the shared figstyle sizes, the colorbar reads "Box index" (formerly
+"Boxes Index"), and the typography comes from src/figstyle.py via rcParams.
 """
 
 import argparse
@@ -45,6 +51,7 @@ import cartopy.feature as cfeature
 from shapely.geometry import shape
 
 import position_function as pf
+from figstyle import BOX_INDEX_CBAR, FS
 from _region_helpers import reader_from
 from _cumsd_helpers import plot_spectral_scatter, season_cum
 
@@ -107,7 +114,7 @@ def main() -> None:
             transform=ccrs.PlateCarree(),
             ha="center",
             va="center",
-            fontsize=6,
+            fontsize=FS.index,
             color="red"
         )
 
@@ -132,8 +139,8 @@ def main() -> None:
     p_row0 = ax[0, 0].get_position()
     p_row1 = ax[1, 0].get_position()
 
-    fig.text(0.010, p_row0.y0 + 0.5 * p_row0.height, '50-150 km', ha='center', fontsize=14, rotation=90)
-    fig.text(0.010, p_row1.y0 + 0.5 * p_row1.height, '150-350 km', ha='center', fontsize=14, rotation=90)
+    fig.text(0.010, p_row0.y0 + 0.5 * p_row0.height, '50-150 km', ha='center', fontsize=FS.band, rotation=90, va='center')
+    fig.text(0.010, p_row1.y0 + 0.5 * p_row1.height, '150-350 km', ha='center', fontsize=FS.band, rotation=90, va='center')
 
     imodel = 4
     sc0 = plot_spectral_scatter(ax[0, 0], np.arange(0, 282), np.squeeze(psdsW[:, imodel]), np.squeeze(psdsS[:, imodel]),
@@ -169,7 +176,7 @@ def main() -> None:
 
     cbar_ax = fig.add_axes([0.12, 0.535, .8, 0.01])
     cbar = fig.colorbar(sc3, cax=cbar_ax, orientation='horizontal', fraction=0.02, extend='both')
-    cbar.set_label("Boxes Index")
+    cbar.set_label(BOX_INDEX_CBAR)
 
     save(fig, cfg, "boxmap_cumratio_scatter_modelSWOT2_150-350")
     print(f"done ({cfg.reads} spectra reads)")

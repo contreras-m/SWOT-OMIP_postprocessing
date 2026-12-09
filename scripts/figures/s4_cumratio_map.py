@@ -18,6 +18,15 @@ Recorded deviations (only these):
 - save() writes PNG+PDF with a tight crop under the paper-reference stem
   instead of the notebook's FigV2/cumspectrumratio_model_50-150.png;
 - plt.show() not ported.
+
+2026-12-09 layout harmonization (author-approved): the notebook's cell-4
+map helper (identical body to _slope_helpers.plot_fig2v) is dropped in
+favor of the shared one, so S4 and S6 render through the SAME code and a
+change to one propagates to the other; the colorbar label is
+"Winter/summer ratio of cumulative spectra" (formerly
+"Cum. spectral ratio  Winter/Summer", with a doubled space), the
+Boxes >1 / Boxes <1 annotations print integer counts (formerly "196.0"),
+and the typography comes from src/figstyle.py via rcParams.
 """
 
 import argparse
@@ -31,41 +40,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 import cartopy.crs as ccrs
-import cartopy.feature as cfeature
 
 import position_function as pf
+from figstyle import CUM_RATIO_MAP_CBAR
 from _cumsd_helpers import remap, season_cum
 from _region_helpers import reader_from
-
-
-def plot_fig(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model,
-             posx, posy, abc, box_pos, box_neg):
-    ax[posx, posy].add_feature(cfeature.COASTLINE)
-    ax[posx, posy].add_feature(cfeature.LAND, facecolor="lightgray")
-    mesh = ax[posx, posy].pcolormesh(
-        lon_edges,
-        lat_edges,
-        np.squeeze(ZW[imodel, :, :] / ZS[imodel, :, :]),
-        vmin=valmin,
-        vmax=valmax,
-        cmap='seismic',
-        transform=ccrs.PlateCarree()
-    )
-    ax[posx, posy].text(30, 60, f"Boxes >1: {box_pos[imodel]}", transform=ccrs.PlateCarree(),
-                        fontsize=8, fontweight='bold',
-                        bbox=dict(facecolor='white', alpha=0.6, edgecolor='none'))
-    ax[posx, posy].text(30, 40, f"Boxes <1: {box_neg[imodel]}", transform=ccrs.PlateCarree(),
-                        fontsize=8, fontweight='bold',
-                        bbox=dict(facecolor='white', alpha=0.6, edgecolor='none'))
-    ax[posx, posy].set_title(abc + model[imodel])
-    ax[posx, posy] = ax[posx, posy].gridlines(draw_labels=True, linewidth=0.2)
-    ax[posx, posy].bottom_labels = True
-    ax[posx, posy].top_labels = False
-    ax[posx, posy].right_labels = False
-    ax[posx, posy].left_labels = True
-    ax[posx, posy].xlines = False
-    ax[posx, posy].ylines = False
-    return ax, mesh
+from _slope_helpers import plot_fig2v
 
 
 def main() -> None:
@@ -108,22 +88,22 @@ def main() -> None:
                            subplot_kw={'projection': ccrs.PlateCarree()})
     fig.subplots_adjust(wspace=0.2, hspace=0.2)
     imodel = 5
-    ax, mesh = plot_fig(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 0, 0, '(a) ', box_pos, box_neg)
+    ax, mesh = plot_fig2v(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 0, 0, '(a) ', box_pos, box_neg)
     imodel = 4
-    ax, mesh = plot_fig(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 0, 1, '(b) ', box_pos, box_neg)
+    ax, mesh = plot_fig2v(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 0, 1, '(b) ', box_pos, box_neg)
     imodel = 1
-    ax, mesh = plot_fig(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 1, 0, '(c) ', box_pos, box_neg)
+    ax, mesh = plot_fig2v(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 1, 0, '(c) ', box_pos, box_neg)
     imodel = 0
-    ax, mesh = plot_fig(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 1, 1, '(d) ', box_pos, box_neg)
+    ax, mesh = plot_fig2v(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 1, 1, '(d) ', box_pos, box_neg)
     imodel = 2
-    ax, mesh = plot_fig(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 2, 0, '(e) ', box_pos, box_neg)
+    ax, mesh = plot_fig2v(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 2, 0, '(e) ', box_pos, box_neg)
     imodel = 3
-    ax, mesh = plot_fig(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 2, 1, '(f) ', box_pos, box_neg)
+    ax, mesh = plot_fig2v(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model, 2, 1, '(f) ', box_pos, box_neg)
 
     cbar_ax = fig.add_axes([0.92, 0.1, 0.01, .8])
     cbar = fig.colorbar(mesh, cax=cbar_ax, orientation='vertical',
                         fraction=0.02, extend='both')
-    cbar.set_label("Cum. spectral ratio  Winter/Summer")
+    cbar.set_label(CUM_RATIO_MAP_CBAR)
 
     save(fig, cfg, f"cumspectrumratio_model_{min_wavelength}-{max_wavelength}")
     print(f"done ({cfg.reads} spectra reads)")

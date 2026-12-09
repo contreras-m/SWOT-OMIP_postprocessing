@@ -50,6 +50,10 @@ GEOMAR_YEARS = (2021, 2022, 2023)
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+import figstyle
+
+figstyle.apply_style()
+
 
 def add_arguments(ap: argparse.ArgumentParser) -> None:
     g = ap.add_argument_group("figure-script plumbing")

@@ -41,11 +41,11 @@ PAPER_ROOT = REPO_ROOT.parent / "2026_swot-omip-paper-seasonality"
 # paper reference (relative to the paper repo) -> producer slug
 FIGURE_MAP = {
     "Figures/agulhas_modelsswot.png": "AG",
-    "Figures/scatter_global_cumration_modelSWOT2_V3_150-350.png": "cumpsd_ratio_scatter",
+    "Figures/scatter_global_cumspectrum_modelSWOT2_V4_50-350.png": "cumpsd_ratio_scatter",
     "Figures/meanlatratio_modelsswot_winter_v2.pdf": "plotscale_meanlat",
     "Figures/winterslope_season_zonalaverage_V2_50-150.png": "slope_onl",
     "Figures_SI/agulhas_spectrum_geomarperyear.png": "AG",
-    "Figures_SI/scatter_global_cumspectrum_modelSWOT2_winter-summer_150-350.png": "cumpsd_scatterplt_SI",
+    "Figures_SI/boxmap_cumratio_scatter_modelSWOT2_150-350.png": "cumpsd_ratio_scatter",
     "Figures_SI/scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350.png": "cumpsd_ratio_scatter",
     "Figures_SI/cumspectrumratio_model_50-150.png": "plot_cumratio_map",  # producer: contreras-m's uploaded notebook (9886daf); the paper repo swapped the S4 PDF for a PNG (paper commit 0f81b73)
     "Figures_SI/meanlatratio_modelsswot_summer_v2.pdf": "plotscale_meanlat",
@@ -57,11 +57,11 @@ FIGURE_MAP = {
 }
 FIGURE_LABEL = {p: lbl for lbl, p in {
     "Fig1": "Figures/agulhas_modelsswot.png",
-    "Fig2": "Figures/scatter_global_cumration_modelSWOT2_V3_150-350.png",
+    "Fig2": "Figures/scatter_global_cumspectrum_modelSWOT2_V4_50-350.png",
     "Fig3": "Figures/meanlatratio_modelsswot_winter_v2.pdf",
     "Fig4": "Figures/winterslope_season_zonalaverage_V2_50-150.png",
     "S1": "Figures_SI/agulhas_spectrum_geomarperyear.png",
-    "S2": "Figures_SI/scatter_global_cumspectrum_modelSWOT2_winter-summer_150-350.png",
+    "S2": "Figures_SI/boxmap_cumratio_scatter_modelSWOT2_150-350.png",
     "S3": "Figures_SI/scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350.png",
     "S4": "Figures_SI/cumspectrumratio_model_50-150.png",
     "S5": "Figures_SI/meanlatratio_modelsswot_summer_v2.pdf",
@@ -76,11 +76,11 @@ FIGURE_MAP_LABEL = {path: FIGURE_LABEL[path] for path in FIGURE_MAP}
 # canonical producer script per paper reference ("scripts/figures/<name>")
 SCRIPT_OF = {
     "Figures/agulhas_modelsswot.png": "fig1_agulhas.py",
-    "Figures/scatter_global_cumration_modelSWOT2_V3_150-350.png": "fig2_cumsd_ratio_scatter.py",
+    "Figures/scatter_global_cumspectrum_modelSWOT2_V4_50-350.png": "fig2_cumsd_ratio_scatter.py",
     "Figures/meanlatratio_modelsswot_winter_v2.pdf": "fig3_meanlat_winter.py",
     "Figures/winterslope_season_zonalaverage_V2_50-150.png": "fig4_winterslope_zonal.py",
     "Figures_SI/agulhas_spectrum_geomarperyear.png": "s1_agulhas_geomar_peryear.py",
-    "Figures_SI/scatter_global_cumspectrum_modelSWOT2_winter-summer_150-350.png": "s2_cumspectrum_winter_summer.py",
+    "Figures_SI/boxmap_cumratio_scatter_modelSWOT2_150-350.png": "s2_boxmap_ratio_scatter.py",
     "Figures_SI/scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350.png": "s3_cumsd_ratio_tides.py",
     "Figures_SI/cumspectrumratio_model_50-150.png": "s4_cumratio_map.py",
     "Figures_SI/meanlatratio_modelsswot_summer_v2.pdf": "s5_meanlat_summer.py",
