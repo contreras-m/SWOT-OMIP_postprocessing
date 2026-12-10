@@ -40,6 +40,7 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 
 import cum_sp_onl_season_v3 as cs
+from figstyle import CMAP_RATIO, CMAP_SLOPE, FS
 from _common import GEOJSON
 
 
@@ -127,20 +128,34 @@ def load_slope_maps(read, selected, north_boxes, south_boxes):
     return m_slopeW2, m_slopeS2, s_slopeW2, s_slopeS2
 
 
-def plot_fig(ax, imodel, lon_edges, lat_edges, ZW, valmin, valmax, model, posx, posy, abc):
-    """Notebook cell 4 verbatim (contourf slope map helper)."""
+def plot_fig(ax, imodel, lon_edges, lat_edges, ZW, valmin, valmax, model, posx, posy, abc,
+             cmap=None):
+    """Notebook cell 4 (slope map helper).
+
+    Review-fix round (2026-12-09, author-approved): contourf + hsv rainbow
+    (levels every 0.25) replaced by pcolormesh + viridis (figstyle.CMAP_SLOPE,
+    vmin/vmax continuous) so Fig 4 a-f / S7 / S8 / S9 render like the S4/S6
+    pcolormesh maps; the scripts' colorbar calls, tick sets and value ranges
+    are unchanged.
+
+    Wave-3 round (2026-12-10, author-approved): the default colormap becomes
+    figstyle.CMAP_SLOPE (viridis_r: small slopes = yellow), and the std maps
+    (S7/S9) pass their own figstyle.CMAP_STD (cividis) so the two std twins
+    cannot be confused with the slope maps at a glance."""
     ax[posx, posy].add_feature(cfeature.COASTLINE)
     ax[posx, posy].add_feature(cfeature.LAND, facecolor="lightgray")
-    mesh = ax[posx, posy].contourf(
+    mesh = ax[posx, posy].pcolormesh(
         lon_edges,
         lat_edges,
         np.squeeze((ZW[imodel, :, :])),
-        np.arange(valmin, valmax, 0.25),
-        cmap='hsv',
+        vmin=valmin, vmax=valmax,
+        cmap=cmap if cmap is not None else CMAP_SLOPE,
         transform=ccrs.PlateCarree()
     )
     ax[posx, posy].set_title(abc + model[imodel])
     ax[posx, posy] = ax[posx, posy].gridlines(draw_labels=True, linewidth=0.2)
+    ax[posx, posy].xlabel_style = {'size': FS.tick}
+    ax[posx, posy].ylabel_style = {'size': FS.tick}
     ax[posx, posy].bottom_labels = True
     ax[posx, posy].top_labels = False
     ax[posx, posy].right_labels = False
@@ -161,17 +176,19 @@ def plot_fig2v(ax, imodel, lon_edges, lat_edges, ZW, ZS, valmin, valmax, model,
         lat_edges,
         np.squeeze((ZW[imodel, :, :]) / (ZS[imodel, :, :])),
         vmin=valmin, vmax=valmax,
-        cmap='seismic',
+        cmap=CMAP_RATIO,
         transform=ccrs.PlateCarree()
     )
-    ax[posx, posy].text(30, 60, f"Boxes >1: {box_pos[imodel]}", transform=ccrs.PlateCarree(),
-                       fontsize=8, fontweight='bold',
+    ax[posx, posy].text(30, 60, f"Boxes >1: {box_pos[imodel]:.0f}", transform=ccrs.PlateCarree(),
+                       fontsize=FS.annot, fontweight='bold',
                        bbox=dict(facecolor='white', alpha=0.6, edgecolor='none'))
-    ax[posx, posy].text(30, 40, f"Boxes <1: {box_neg[imodel]}", transform=ccrs.PlateCarree(),
-                       fontsize=8, fontweight='bold',
+    ax[posx, posy].text(30, 40, f"Boxes <1: {box_neg[imodel]:.0f}", transform=ccrs.PlateCarree(),
+                       fontsize=FS.annot, fontweight='bold',
                        bbox=dict(facecolor='white', alpha=0.6, edgecolor='none'))
     ax[posx, posy].set_title(abc + model[imodel])
     ax[posx, posy] = ax[posx, posy].gridlines(draw_labels=True, linewidth=0.2)
+    ax[posx, posy].xlabel_style = {'size': FS.tick}
+    ax[posx, posy].ylabel_style = {'size': FS.tick}
     ax[posx, posy].bottom_labels = True
     ax[posx, posy].top_labels = False
     ax[posx, posy].right_labels = False

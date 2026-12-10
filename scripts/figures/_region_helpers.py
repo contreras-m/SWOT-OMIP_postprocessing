@@ -44,6 +44,38 @@ Everything else -- iteration order, the 50-600 km log-log clipping, the
 hemisphere-dependent ratio (north: JFM/JAS, south: JAS/JFM), the
 load_spectrum per-year GEOMAR accumulation and the region-mean
 interpolation -- is kept EXACTLY as in the committed notebooks.
+
+Style harmonization (2026-12-09, author-approved): fonts/sizes come from
+src/figstyle.py (map title 12 bold; gridline labels 9), both variants share
+one inset size (figstyle.INSET_SIZE) and one inset wavelength-tick set
+(figstyle.INSET_WAVELENGTH_TICKS, formerly [50, 250, 100, 500]), and the
+inset plot_psd calls pass inset=True (tick labels 7). The main panels
+(Fig 1 b-c, S1) keep both bands.
+
+Review-fix round (2026-12-09, author-approved): the insets show BOTH tick
+bands again (xtick_show=True; the first harmonization pass had dropped the
+bottom wavenumber band, which the author found "bizarre") -- the shared
+inset size drops 0.08 -> 0.065 so the bottom digits clear the next row's
+wavelength band (S10 text layer: band gap 1.3 pt at 0.07, ~5.6 pt at
+0.065; 0.08 overprinted by 8 pt). Figure data, iteration order and
+legend anchors are unchanged.
+
+Wave-3 round (2026-12-10, author-approved): the inset size is per variant
+again -- AG (Fig 1c) back to 0.08 (the author found the 0.065 insets "a bit
+small"; the Agulhas map's ~124 pt inset row pitch leaves ~22 pt of band
+clearance at 0.08), GS (S10) keeps 0.065 (its ~96 pt pitch was the binding
+constraint of the review-fix measurement). The AG map moves to the BOTTOM
+of Fig 1 (panel c, rect [0.15, 0.05, 0.7, 0.45]) under the two spectra
+panels; the GS variant is unchanged.
+
+Wave-5 round (2026-12-10, author-approved): the AG map rect rises
+y0 0.05 -> 0.105 -- the wave-3 layout left ~69 pt of blank band between
+the spectra panels' x labels and the "(c)" title, the rows move ~52 pt
+closer (final band ~17 pt, text-layer verified). SWOT is drawn at the
+FOREFRONT of the map insets (zorder 10 after each inset plot_psd) -- the
+psds list order, and with it the legend order (wave-4: SWOT first), is
+untouched; only the visual stacking changes. The GS variant is
+unchanged (its model list already draws SWOT last).
 """
 
 from __future__ import annotations
@@ -55,6 +87,7 @@ from pathlib import Path
 
 import numpy as np
 
+from figstyle import FS, INSET_SIZE_AG, INSET_SIZE_GS, INSET_WAVELENGTH_TICKS
 import plot_psd1Xglobal1 as pp2X
 
 
@@ -85,6 +118,16 @@ def _savefig_scratch() -> str:
 # ---------------------------------------------------------------- AG variant
 
 
+def _swot_on_top(ax):
+    """Wave-5 (author-approved): SWOT drawn at the forefront of the map
+    insets (zorder 10) instead of at the back (it is first in the psds
+    list). The list order -- and with it the legend order (wave-4: SWOT
+    first) -- is untouched; only the visual stacking changes."""
+    for ln in ax.get_lines():
+        if ln.get_label() == "SWOT":
+            ln.set_zorder(10)
+
+
 def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
                      region_name, north_boxes, south_boxes, colors, lsts,
                      read, box_legend=0):
@@ -92,7 +135,13 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
     import cartopy.feature as cfeature
     import matplotlib.pyplot as plt
 
-    ax = fig.add_axes([0.15, 0.53, 0.7, 0.45], projection=ccrs.PlateCarree())
+    # Wave-3 (2026-12-10, author-approved): the map sits at the BOTTOM of
+    # Fig 1 (panel c; the two spectra panels a/b moved above it). fig1 is
+    # the only caller of the AG variant.
+    # Wave-5 (2026-12-10, author-approved): y0 0.05 -> 0.105 -- closes the
+    # over-large gap to the spectra panels above (~69 pt of blank band
+    # measured on the wave-4 PDF; final band ~17 pt).
+    ax = fig.add_axes([0.15, 0.105, 0.7, 0.45], projection=ccrs.PlateCarree())
     ax.set_extent([cds[0] - 2, cds[1] + 2, cds[2] - 2, cds[3] + 2], crs=ccrs.PlateCarree())
     gl = ax.gridlines(
         crs=ccrs.PlateCarree(),
@@ -104,11 +153,11 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
     )
     gl.top_labels = False
     gl.right_labels = False
-    gl.xlabel_style = {'size': 10}
-    gl.ylabel_style = {'size': 10}
+    gl.xlabel_style = {'size': FS.tick}
+    gl.ylabel_style = {'size': FS.tick}
     gl.xlines = False
     gl.ylines = False
-    ax.set_title(region_name, fontsize=15, fontweight="bold", color="black")
+    ax.set_title(region_name, fontsize=FS.title, fontweight="bold", color="black")
     ax.add_feature(cfeature.LAND, zorder=10, facecolor="lightgray")
     ax.add_feature(cfeature.COASTLINE)
 
@@ -125,7 +174,7 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
             ccrs.PlateCarree().transform_point(lon_c, lat_c, ccrs.PlateCarree())
         )
         x_fig, y_fig = fig.transFigure.inverted().transform((x_fig, y_fig))
-        w, h = 0.08, 0.08
+        w, h = INSET_SIZE_AG, INSET_SIZE_AG
 
         wlmin = 50
         wlmax = 600
@@ -191,23 +240,24 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
                           legend=True, bba_leg=(4.5, 2), colors=colors, lsts=lsts,
                           xtick_show=True, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
-                          wavelength_ticks=np.array([50, 250, 100, 500]),
+                          wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),
                           plot_transparent=False, slope=False,
-                          scaleX='log', scaleY='log')
+                          scaleX='log', scaleY='log', inset=True)
         else:
             pp2X.plot_psd(inset_ax, np.squeeze(np.array(freqJAS)).T, psds=Ra, unit="m2",
                           psd_labels=modellabel,
                           legend=False, colors=colors, lsts=lsts,
                           xtick_show=True, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
-                          wavelength_ticks=np.array([50, 250, 100, 500]),
+                          wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),
                           plot_transparent=False, slope=False,
-                          scaleX='log', scaleY='log')
+                          scaleX='log', scaleY='log', inset=True)
         ibox = ibox + 1
         plt.axhline(y=1, color='gray', linestyle='--')
         inset_ax.set_ylim([1e-1, 1e1])
+        _swot_on_top(inset_ax)
     ax.set_extent([cds[0] - 2, cds[1] + 2, cds[2] - 2, cds[3] + 2], crs=ccrs.PlateCarree())
     return
 
@@ -288,7 +338,8 @@ def load_spectrum(read, region_boxes, models, season1, season2, Wl):
 def plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
                         region_name, north_boxes, south_boxes, colors, lsts,
                         read, box_legend=0):
-    """The GS notebook's map variant: map axes [0.1, 0.1, 0.7, 0.7], inset 0.065."""
+    """The GS notebook's map variant: map axes [0.1, 0.1, 0.7, 0.7], inset 0.065
+    (figstyle.INSET_SIZE_GS; the AG variant keeps the larger wave-3 size)."""
     import cartopy.crs as ccrs
     import cartopy.feature as cfeature
     import matplotlib.pyplot as plt
@@ -305,11 +356,11 @@ def plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
     )
     gl.top_labels = False
     gl.right_labels = False
-    gl.xlabel_style = {'size': 10}
-    gl.ylabel_style = {'size': 10}
+    gl.xlabel_style = {'size': FS.tick}
+    gl.ylabel_style = {'size': FS.tick}
     gl.xlines = False
     gl.ylines = False
-    ax.set_title(region_name, fontsize=15, fontweight="bold", color="black")
+    ax.set_title(region_name, fontsize=FS.title, fontweight="bold", color="black")
     ax.add_feature(cfeature.LAND, zorder=10, facecolor="lightgray")
     ax.add_feature(cfeature.COASTLINE)
 
@@ -326,7 +377,7 @@ def plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
             ccrs.PlateCarree().transform_point(lon_c, lat_c, ccrs.PlateCarree())
         )
         x_fig, y_fig = fig.transFigure.inverted().transform((x_fig, y_fig))
-        w, h = 0.065, 0.065
+        w, h = INSET_SIZE_GS, INSET_SIZE_GS
 
         wlmin = 50
         wlmax = 600
@@ -392,20 +443,20 @@ def plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
                           legend=True, bba_leg=(-3, 1), colors=colors, lsts=lsts,
                           xtick_show=True, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
-                          wavelength_ticks=np.array([50, 250, 100, 500]),
+                          wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),
                           plot_transparent=False, slope=False,
-                          scaleX='log', scaleY='log')
+                          scaleX='log', scaleY='log', inset=True)
         else:
             pp2X.plot_psd(inset_ax, np.squeeze(np.array(freqJAS)).T, psds=Ra, unit="m2",
                           psd_labels=modellabel,
                           legend=False, colors=colors, lsts=lsts,
                           xtick_show=True, ytick_show=True, xlabel_upper=False,
                           xlabel_lower=False,
-                          wavelength_ticks=np.array([50, 250, 100, 500]),
+                          wavelength_ticks=INSET_WAVELENGTH_TICKS,
                           ylabel=False, savefig=True, filename=_savefig_scratch(),
                           plot_transparent=False, slope=False,
-                          scaleX='log', scaleY='log')
+                          scaleX='log', scaleY='log', inset=True)
         ibox = ibox + 1
         plt.axhline(y=1, color='gray', linestyle='--')
         inset_ax.set_ylim([1e-1, 1e1])

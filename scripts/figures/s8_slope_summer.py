@@ -8,8 +8,11 @@ savefig is ACTIVE here: FigV2/slope_season_model_summer_50-150.png). Data
 chain = cell 9 (slope statistics on the 50-150 km band for the 7-key model
 list, remapped to global maps), shared with the other slope scripts and
 factored into scripts/figures/_slope_helpers.py (load_slope_maps; plot_fig =
-cell 4). Notebook quirk kept verbatim: the colorbar label says "winter"
-although the panels plot the summer slopes.
+cell 4). The notebook quirk of the colorbar label saying "winter" on this
+SUMMER figure (contreras-m had offered to fix it) is CORRECTED in the
+2026-12-09 layout-harmonization round: the label now reads
+"Spectral slope (summer)", with integer ticks, and the typography comes
+from src/figstyle.py via rcParams.
 
 Recorded deviations from the notebook (only these):
 - data reads: the notebook's cs.season_slope -> read_season online S3 reads
@@ -26,6 +29,11 @@ Recorded deviations from the notebook (only these):
 - plt.show() is replaced by save() writing <stem>.png + <stem>.pdf (300 dpi,
   tight bbox) under figures_out/ -- the notebook's active savefig wrote a
   300 dpi PNG only (FigV2/slope_season_model_summer_50-150.png).
+
+Wave-3 round (2026-12-10, author-approved): the slope maps render in
+figstyle.CMAP_SLOPE = viridis_r (small slopes = yellow), shared with Fig 4
+a-f via the plot_fig default; the std twins S7/S9 get their own CMAP_STD
+(cividis) so the families stay visually distinct.
 """
 
 import argparse
@@ -41,6 +49,7 @@ import numpy as np
 import cartopy.crs as ccrs
 
 import position_function as pf
+from figstyle import SLOPE_SUMMER_CBAR
 from _region_helpers import reader_from
 from _slope_helpers import load_slope_maps, plot_fig
 
@@ -82,7 +91,8 @@ def main() -> None:
 
     cbar_ax = fig.add_axes([0.92, 0.1, 0.01, .8])
     cbar = fig.colorbar(mesh, cax=cbar_ax, orientation='vertical', fraction=0.03, extend='both')
-    cbar.set_label("Slope spectra winter")
+    cbar.set_label(SLOPE_SUMMER_CBAR)
+    cbar.set_ticks(np.arange(valmin, valmax, 1))
 
     save(fig, cfg, "slope_season_model_summer_50-150")
     print(f"done ({cfg.reads} spectra reads)")

@@ -1,44 +1,66 @@
 #!/usr/bin/env python3
-"""Fig 2 -- global winter/summer spectral-ratio zonal sections, box map, and
-model-vs-SWOT ratio scatters.
+"""Fig 2 -- global winter/summer spectral-ratio zonal sections (a-l) plus the
+pooled winter/summer cumulative-spectra model-vs-SWOT scatters (m-v).
 
-Paper reference: Figures/scatter_global_cumration_modelSWOT2_V3_150-350.png.
+Paper reference: Figures/scatter_global_cumspectrum_modelSWOT2_V4_50-350.png.
 
-Ported from notebook/plot_cumpsd_ratio-scatter.ipynb cell 13 (the "V3"
-figure; its savefig line is commented out in the notebook) plus every earlier
-cell it depends on: cell 5 (plot_spectral_scatter, 9-arg ratio version),
-cell 7 (box positions), cell 9 (season_spec ratios R,F over 50-500 km and
-season_cum 50-150 km), cell 10 (season_cum 150-350 km), cell 12 (latitude-bin
-index + geojson dict). cs.season_spec / cs.season_cum / cs.remap and
-plot_spectral_scatter live in scripts/figures/_cumsd_helpers.py (see its
-docstring for the recorded deviations shared with s3_cumsd_ratio_tides.py).
+2026-12-03 restructuring (author decision, meeting with Takaya & contreras-m):
+Fig 2 KEEPS the zonal sections (a-l) and switches its scatter block from the
+winter/summer ratio scatters to the CUMULATIVE-SPECTRA scatters of the former
+Figure S2 -- the structure of the committed S2 b-k block: two rows (50-150 and
+150-350 km) x five models (LLC4320, GLO36, GLO12, NOC12, NOC025), winter and
+summer points POOLED per panel, one pooled R2 per panel. The box map (former
+panel m) and the ratio scatters (former panels n-w) moved to the supplementary
+Figure S2 (s2_boxmap_ratio_scatter.py). Point coloring is the box-center
+latitude on the turbo colormap (author choice: a latitude colormap that does
+not whiten near the equator), with one shared horizontal "Latitude" colorbar.
 
-Recorded deviations from the notebook (only these):
-- online reads replaced by read(key, box, season) from _common (offline cache
-  default, --online for anonymous DIVE); cs.remapping arguments
-  endpoint_url/modeload/folder drop out (see _cumsd_helpers docstring).
-- cs.remap's bare "mostly_ocean_boxes_filtered.geojson" and cell 12's bare
-  geojson open become _common.GEOJSON; cell 12's print(latindex[0]) dropped.
-- the commented-out notebook savefig ..._V3_{min}-{max}.png (min/max = 150/350
-  from cell 10) is replaced by save(fig, cfg, "<paper-reference stem>") which
-  writes PNG (300 dpi) + PDF with a tight bbox; plt.show() is not ported
-  (Agg scripts).
-- ZW/ZS/ZWL/ZSL (remap outputs of cells 9/10) are computed but unused by
-  cell 13; kept because the notebook computes them.
-- cell 13's comment lines are not ported (scripts carry no comments).
-- 2026-11-29 axis redesign (coauthor request): the zonal sections (a)-(l)
-  are transposed -- latitude is the y axis (south at the bottom, -60..60),
-  wavelength the x axis (50..420 km) -- and the sparse axis labels follow
-  (ylabel "Latitude" on (a)/(g), xlabel "Wavelength" on (g)-(l)); the
-  scatters, colorbars, map and titles are unchanged.
+Sections (a-l): ported verbatim from the former version of this script
+(notebook plot_cumpsd_ratio-scatter.ipynb cells 5, 7, 9, 12, 13; the
+2026-11-29 transposed axis design -- latitude on the y axis, south at the
+bottom, wavelength 50..420 km -- is retained unchanged). Scatter panels: the
+cumulative-spectra panels of the retired stopgap s2_cumspectrum_winter_summer.py
+(notebook plot_cumpsd_scatterplt_SI.ipynb cells 5, 9, 10) with the pooling of
+the committed S2 figure (winter+summer points concatenated per panel, single
+pooled R2) and the new latitude coloring.
 
-Everything else -- model lists, the (a)-(f) mean and (g)-(l) std zonal
-sections (LogNorm 1e1..1e-1 seismic), the add_axes colorbar positions and
-labels, the (m) box map with red 0-based index numbers, the 2x5 (n)-(w)
-scatters with fig.text band labels, tight_layout calls, the "(f)
-"+models[imodel] key-label quirk, and the latindex 280-vs-282 alignment
-offset -- is exactly as in the committed notebook, so the script reproduces
-the notebook figure up to the transposition above.
+Recorded deviations from those scripts (only these):
+- the box-map panel and its cartopy stack, the ratio-scatter block and the
+  season_spec-independent remap (ZW/ZS/ZWL/ZSL, computed-but-unused) are
+  dropped here (map + ratio scatters live in s2_boxmap_ratio_scatter.py).
+- the scatter panels pool winter and summer (concatenated point clouds, single
+  pooled R2) matching the committed S2 b-k block, instead of the stopgap's
+  season-separated groups; they keep the committed panels' axis semantics
+  (x = model values with the shared "SWOT" x label, y = SWOT values labeled
+  with the model name -- the notebook helpers' crossed label/data quirk,
+  kept for fidelity with the committed figures; see the FIGURES.md note).
+- point color = box-center latitude (geojson first-coordinate lat + 5 deg) on
+  turbo, one shared horizontal "Latitude" colorbar; the band fig.text labels
+  and all colorbars are placed from the axes geometry (get_position) of the
+  explicit-margin gridspecs; the former plt.tight_layout calls are dropped
+  (they belong to the old default-margin layout).
+- scatter panel letters run (m)-(v); axis ranges 1e-7..1e-1 with the R2
+  annotation at (1e-6, 1e-2) as in the cumulative-spectra helper.
+
+2026-12-09 layout harmonization (author-approved): the R2 annotations render
+as superscript mathtext and the dashed 1:1 lines span exactly the axis
+limits; the two section colorbars are labeled distinctly ("Winter/summer
+ratio" / "Std. of winter/summer ratio", killing the former trailing-space
+duplicate label), the band labels use the shared figstyle size, the section
+x axes read "Wavelength [km]", and the typography comes from src/figstyle.py
+via rcParams.
+
+Review-fix round (2026-12-09, author-approved): the section wavelength x
+axes are inverted (wavelength decreasing with x, the PSD-panel convention
+adopted paper-wide) and carry the same light dashed grid as the scatter
+panels.
+
+Wave-3 round (2026-12-10, author-approved): the two blocks swap -- the
+SCATTERS are the top block (a)-(j) and the SECTIONS the bottom block
+(k)-(v), so the model-vs-SWOT comparison is read before the zonal
+statistics; the scatter panel titles now name the model ("(a) LLC4320",
+as the section titles always did), and the two section colorbars span the
+full row height (the same full-row-height fix as the S3 trio).
 """
 
 import argparse
@@ -51,14 +73,53 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-import cartopy.crs as ccrs
-import cartopy.feature as cfeature
 import matplotlib.colors as mcolors
-from shapely.geometry import shape
 
 import position_function as pf
+from figstyle import CMAP_RATIO, CUM_RATIO_CBAR, CUM_RATIO_STD_CBAR, FS
 from _region_helpers import reader_from
-from _cumsd_helpers import load_latindex, plot_spectral_scatter, remap, season_cum, season_spec
+from _cumsd_helpers import load_latindex, season_cum, season_spec
+
+
+def plot_scatter_cumspectrum_pooled_lat(ax, xW, xS, yW, yS, latc, latmin, latmax,
+                                        labelA, labelB, abc):
+    from scipy.stats import linregress
+
+    x_all = np.concatenate([np.squeeze(np.asarray(xW)), np.squeeze(np.asarray(xS))])
+    y_all = np.concatenate([np.squeeze(np.asarray(yW)), np.squeeze(np.asarray(yS))])
+    c_all = np.concatenate([np.asarray(latc), np.asarray(latc)])
+
+    mask = (x_all > 0) & (y_all > 0)
+    x_all = x_all[mask]
+    y_all = y_all[mask]
+    c_all = c_all[mask]
+
+    slope, intercept, r_value, p_value, std_err = linregress(x_all, y_all)
+    sc = ax.scatter(
+        x_all,
+        y_all,
+        c=c_all,
+        vmin=latmin,
+        vmax=latmax,
+        cmap="turbo",
+        s=10,
+        alpha=0.7
+    )
+
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_title(abc)
+
+    ax.plot([1e-7, 1e-1], [1e-7, 1e-1], "k--")
+
+    ax.set_xlim(1e-7, 1e-1)
+    ax.set_ylim(1e-7, 1e-1)
+    ax.text(x=1e-6, y=1e-2, s=f"$R^2$ = {r_value:.3f}", weight="bold", fontsize=FS.annot)
+    ax.grid(True, which="both", ls="--", alpha=0.3)
+    ax.set_xlabel(labelA)
+    ax.set_ylabel(labelB)
+
+    return sc
 
 
 def main() -> None:
@@ -72,54 +133,107 @@ def main() -> None:
     north_boxes, south_boxes = pf.position_boxes_northsouth(boxesjson)
     selected = pf.position_boxes(boxesjson)
 
-    min_wavelength = 50
-    max_wavelength = 150
     models = ["GLO12V4", "GLO36V1", "NOC12", "NOC025", "LLC4320", "SWOT"]
 
     R, F = season_spec(read, models, selected, 50, 500, north_boxes, south_boxes, 'JFM', 'JAS')
 
-    psdsW, psdsS, freqJAS = season_cum(read, models, selected, min_wavelength, max_wavelength,
+    psdsW, psdsS, freqJAS = season_cum(read, models, selected, 50, 150,
                                        north_boxes, south_boxes, 'JFM', 'JAS')
 
-    ZW, ZS = remap(psdsW, psdsS, models, _common.GEOJSON)
-
-    min_wavelength = 150
-    max_wavelength = 350
-    models = ["GLO12V4", "GLO36V1", "NOC12", "NOC025", "LLC4320", "SWOT"]
-
-    psdsWL, psdsSL, freqJASL = season_cum(read, models, selected, min_wavelength, max_wavelength,
-                                         north_boxes, south_boxes, 'JFM', 'JAS')
-
-    ZWL, ZSL = remap(psdsWL, psdsSL, models, _common.GEOJSON)
+    psdsWL, psdsSL, freqJASL = season_cum(read, models, selected, 150, 350,
+                                          north_boxes, south_boxes, 'JFM', 'JAS')
 
     latindex, latpos, data = load_latindex(_common.GEOJSON)
 
+    latc = np.array([f["geometry"]["coordinates"][0][0][1]
+                     for f in data["features"]]) + 5.0
+    latmin = latc.min()
+    latmax = latc.max()
+
     model = ["GLO12", "GLO36", "NOC12", "NOC025", "LLC4320", "SWOT"]
-    letters = ["(n)", "(o)", "(p)", "(q)", "(r)", "(s)", "(t)", "(u)", "(v)", "(w)"]
-    lon_edges = np.arange(-180, 181, 10)
-    lat_edges = np.arange(-90, 91, 10)
+    letters = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)", "(h)", "(i)", "(j)"]
 
-    valmin = 0
-    valmax = 2
+    fig = plt.figure(figsize=(14, 13.5))
 
-    fig = plt.figure(figsize=(14, 18))
-
-    outer = fig.add_gridspec(
-        3, 1,
-        height_ratios=[2, 1.5, 1.5],
-        hspace=0.28
+    # wave-3: scatters on TOP (a-j), sections BELOW (k-v); the Latitude
+    # colorbar sits in the 0.45..0.55 gap between the blocks.
+    gs_scatters = fig.add_gridspec(
+        2, 5,
+        hspace=0.4,
+        wspace=0.4,
+        left=0.08,
+        right=0.99,
+        top=0.97,
+        bottom=0.55
     )
 
-    gs_bottom = outer[0].subgridspec(
+    ax = np.empty((2, 5), dtype=object)
+
+    for i in range(2):
+        for j in range(5):
+            ax[i, j] = fig.add_subplot(gs_scatters[i, j])
+
+    imodel = 4
+    sc0 = plot_scatter_cumspectrum_pooled_lat(ax[0, 0], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
+                                              latc, latmin, latmax, " ", model[imodel], letters[0] + " " + model[imodel])
+    imodel = 1
+    sc1 = plot_scatter_cumspectrum_pooled_lat(ax[0, 1], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
+                                              latc, latmin, latmax, " ", model[imodel], letters[1] + " " + model[imodel])
+    imodel = 0
+    sc2 = plot_scatter_cumspectrum_pooled_lat(ax[0, 2], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
+                                              latc, latmin, latmax, " ", model[imodel], letters[2] + " " + model[imodel])
+    imodel = 2
+    sc3 = plot_scatter_cumspectrum_pooled_lat(ax[0, 3], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
+                                              latc, latmin, latmax, " ", model[imodel], letters[3] + " " + model[imodel])
+    imodel = 3
+    sc4 = plot_scatter_cumspectrum_pooled_lat(ax[0, 4], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
+                                              latc, latmin, latmax, " ", model[imodel], letters[4] + " " + model[imodel])
+
+    imodel = 4
+    sc0L = plot_scatter_cumspectrum_pooled_lat(ax[1, 0], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
+                                               latc, latmin, latmax, "SWOT", model[imodel], letters[5] + " " + model[imodel])
+    imodel = 1
+    sc1L = plot_scatter_cumspectrum_pooled_lat(ax[1, 1], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
+                                               latc, latmin, latmax, "SWOT", model[imodel], letters[6] + " " + model[imodel])
+    imodel = 0
+    sc2L = plot_scatter_cumspectrum_pooled_lat(ax[1, 2], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
+                                               latc, latmin, latmax, "SWOT", model[imodel], letters[7] + " " + model[imodel])
+    imodel = 2
+    sc3L = plot_scatter_cumspectrum_pooled_lat(ax[1, 3], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
+                                               latc, latmin, latmax, "SWOT", model[imodel], letters[8] + " " + model[imodel])
+    imodel = 3
+    sc4L = plot_scatter_cumspectrum_pooled_lat(ax[1, 4], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
+                                               latc, latmin, latmax, "SWOT", model[imodel], letters[9] + " " + model[imodel])
+
+    p_row0 = ax[0, 0].get_position()
+    p_row1 = ax[1, 0].get_position()
+
+    fig.text(0.010, p_row0.y0 + 0.5 * p_row0.height, '50-150 km', ha='center', fontsize=FS.band, rotation=90, va='center')
+    fig.text(0.010, p_row1.y0 + 0.5 * p_row1.height, '150-350 km', ha='center', fontsize=FS.band, rotation=90, va='center')
+
+    # wave-3: y tuned against the vector layer (pdfplumber, 2026-12-10):
+    # the bar top stays ~4 pt below the bottom scatter row's "SWOT" x-label
+    # ink, and the "Latitude" label keeps ~15 pt clear of the (k)/(m)/(n)
+    # section titles.
+    cbar_ax = fig.add_axes([0.12, 0.50, .8, 0.01])
+    cbar = fig.colorbar(sc0, cax=cbar_ax, orientation='horizontal', fraction=0.02, extend='both')
+    cbar.set_label("Latitude")
+
+    gs_sections = fig.add_gridspec(
         2, 6,
         hspace=0.5,
-        wspace=0.5
+        wspace=0.5,
+        left=0.07,
+        right=0.90,
+        top=0.44,
+        bottom=0.03
     )
+
     ax_new = np.empty((2, 6), dtype=object)
 
     for i in range(2):
         for j in range(6):
-            ax_new[i, j] = fig.add_subplot(gs_bottom[i, j])
+            ax_new[i, j] = fig.add_subplot(gs_sections[i, j])
 
     F2 = F[models[0]]
     Wl = np.squeeze(F2[0])
@@ -151,188 +265,105 @@ def main() -> None:
     mymax = 1e-1
     norm = mcolors.LogNorm(vmin=mymin, vmax=mymax)
     imodel = 5
-    pc = ax_new[0, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 0].set_ylabel("Latitude")
     ax_new[0, 0].set_xlim([50, 420])
     ax_new[0, 0].set_ylim([-60, 60])
-    ax_new[0, 0].set_title("(a) " + model[imodel])
+    ax_new[0, 0].set_title("(k) " + model[imodel])
 
     imodel = 4
-    pc = ax_new[0, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 1].set_xlim([50, 420])
     ax_new[0, 1].set_ylim([-60, 60])
-    ax_new[0, 1].set_title("(b) " + model[imodel])
+    ax_new[0, 1].set_title("(l) " + model[imodel])
 
     imodel = 1
-    pc = ax_new[0, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 2].set_ylim([-60, 60])
     ax_new[0, 2].set_xlim([50, 420])
-    ax_new[0, 2].set_title("(c) " + model[imodel])
+    ax_new[0, 2].set_title("(m) " + model[imodel])
 
     imodel = 0
-    pc = ax_new[0, 3].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 3].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 3].set_xlim([50, 420])
     ax_new[0, 3].set_ylim([-60, 60])
-    ax_new[0, 3].set_title("(d) " + model[imodel])
+    ax_new[0, 3].set_title("(n) " + model[imodel])
 
     imodel = 2
-    pc = ax_new[0, 4].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 4].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 4].set_xlim([50, 420])
     ax_new[0, 4].set_ylim([-60, 60])
-    ax_new[0, 4].set_title("(e) " + model[imodel])
+    ax_new[0, 4].set_title("(o) " + model[imodel])
 
     imodel = 3
-    pc = ax_new[0, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap='seismic')
+    pc = ax_new[0, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 5].set_xlim([50, 420])
     ax_new[0, 5].set_ylim([-60, 60])
-    ax_new[0, 5].set_title("(f) " + models[imodel])
-    cbar_ax = fig.add_axes([0.92, 0.78, .01, 0.1])
+    ax_new[0, 5].set_title("(p) " + model[imodel])
+
+    p_top = ax_new[0, 0].get_position()
+    cbar_ax = fig.add_axes([0.92, p_top.y0, .01, p_top.height])
     cbar = fig.colorbar(pc, cax=cbar_ax, orientation='vertical', fraction=0.02, extend='both')
-    cbar.set_label("Winter/Summer ratio")
-    plt.tight_layout()
+    cbar.set_label(CUM_RATIO_CBAR)
 
     mymin = 0
     mymax = 2
     imodel = 5
-    pc = ax_new[1, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
+    pc = ax_new[1, 0].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 0].set_ylabel("Latitude")
-    ax_new[1, 0].set_xlabel("Wavelength")
+    ax_new[1, 0].set_xlabel("Wavelength [km]")
     ax_new[1, 0].set_xlim([50, 420])
     ax_new[1, 0].set_ylim([-60, 60])
-    ax_new[1, 0].set_title("(g) " + model[imodel])
+    ax_new[1, 0].set_title("(q) " + model[imodel])
 
     imodel = 4
-    pc = ax_new[1, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
-    ax_new[1, 1].set_xlabel("Wavelength")
+    pc = ax_new[1, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
+    ax_new[1, 1].set_xlabel("Wavelength [km]")
     ax_new[1, 1].set_xlim([50, 420])
     ax_new[1, 1].set_ylim([-60, 60])
-    ax_new[1, 1].set_title("(h) " + model[imodel])
+    ax_new[1, 1].set_title("(r) " + model[imodel])
 
     imodel = 1
-    pc = ax_new[1, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
-    ax_new[1, 2].set_xlabel("Wavelength")
+    pc = ax_new[1, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
+    ax_new[1, 2].set_xlabel("Wavelength [km]")
     ax_new[1, 2].set_ylim([-60, 60])
     ax_new[1, 2].set_xlim([50, 420])
-    ax_new[1, 2].set_title("(i) " + model[imodel])
+    ax_new[1, 2].set_title("(s) " + model[imodel])
 
     imodel = 0
-    pc = ax_new[1, 3].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
-    ax_new[1, 3].set_xlabel("Wavelength")
+    pc = ax_new[1, 3].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
+    ax_new[1, 3].set_xlabel("Wavelength [km]")
     ax_new[1, 3].set_xlim([50, 420])
     ax_new[1, 3].set_ylim([-60, 60])
-    ax_new[1, 3].set_title("(j) " + model[imodel])
+    ax_new[1, 3].set_title("(t) " + model[imodel])
 
     imodel = 2
-    pc = ax_new[1, 4].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
+    pc = ax_new[1, 4].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 4].set_xlim([50, 420])
     ax_new[1, 4].set_ylim([-60, 60])
-    ax_new[1, 4].set_xlabel("Wavelength")
-    ax_new[1, 4].set_title("(k) " + model[imodel])
+    ax_new[1, 4].set_xlabel("Wavelength [km]")
+    ax_new[1, 4].set_title("(u) " + model[imodel])
 
     imodel = 3
-    pc = ax_new[1, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap='seismic')
-    ax_new[1, 5].set_xlabel("Wavelength")
+    pc = ax_new[1, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
+    ax_new[1, 5].set_xlabel("Wavelength [km]")
     ax_new[1, 5].set_xlim([50, 420])
     ax_new[1, 5].set_ylim([-60, 60])
-    ax_new[1, 5].set_title("(l) " + model[imodel])
-    cbar_ax = fig.add_axes([0.92, 0.62, .01, 0.1])
+    ax_new[1, 5].set_title("(v) " + model[imodel])
+
+    p_bottom = ax_new[1, 0].get_position()
+    cbar_ax = fig.add_axes([0.92, p_bottom.y0, .01, p_bottom.height])
     cbar = fig.colorbar(pc, cax=cbar_ax, orientation='vertical', fraction=0.02, extend='both')
-    cbar.set_label("Winter/Summer ratio ")
-    plt.tight_layout()
+    cbar.set_label(CUM_RATIO_STD_CBAR)
 
     for row in range(2):
         for col in range(6):
             ax_new[row, col].set_xticks([100, 200, 300, 400])
+            ax_new[row, col].invert_xaxis()
+            ax_new[row, col].grid(True, ls="--", alpha=0.3)
+            ax_new[row, col].set_axisbelow(False)
 
-    ax_big = fig.add_subplot(
-        outer[1].subgridspec(1, 1)[0],
-        projection=ccrs.PlateCarree()
-    )
-
-    ax_big.set_global()
-    ax_big.add_feature(cfeature.LAND, facecolor="lightgray")
-    ax_big.add_feature(cfeature.COASTLINE)
-
-    for i, feature in enumerate(data["features"]):
-
-        poly = shape(feature["geometry"])
-
-        ax_big.add_geometries(
-            [poly],
-            ccrs.PlateCarree(),
-            edgecolor="black",
-            facecolor="none",
-            linewidth=0.8
-        )
-
-        lon_min, lat_min, lon_max, lat_max = poly.bounds
-        lon_c = 0.5 * (lon_min + lon_max)
-        lat_c = 0.5 * (lat_min + lat_max)
-
-        ax_big.text(
-            lon_c, lat_c,
-            str(i),
-            transform=ccrs.PlateCarree(),
-            ha="center",
-            va="center",
-            fontsize=6,
-            color="red"
-        )
-
-    ax_big.set_title("(m) 10°×10° Boxes with Index Numbers")
-
-    gs_middle = outer[2].subgridspec(
-        2, 5,
-        hspace=0.4,
-        wspace=0.4
-    )
-
-    ax = np.empty((2, 5), dtype=object)
-
-    for i in range(2):
-        for j in range(5):
-            ax[i, j] = fig.add_subplot(gs_middle[i, j])
-
-    fig.text(0.05, 0.25, '50-150 km', ha='center', fontsize=14, rotation=90)
-    imodel = 4
-    sc0 = plot_spectral_scatter(ax[0, 0], np.arange(0, 282), np.squeeze(psdsW[:, imodel]), np.squeeze(psdsS[:, imodel]),
-                                np.squeeze(psdsW[:, 5]), np.squeeze(psdsS[:, 5]), " ", model[imodel], letters[0])
-    imodel = 1
-    sc1 = plot_spectral_scatter(ax[0, 1], np.arange(0, 282), np.squeeze(psdsW[:, imodel]), np.squeeze(psdsS[:, imodel]),
-                                np.squeeze(psdsW[:, 5]), np.squeeze(psdsS[:, 5]), " ", model[imodel], letters[1])
-    imodel = 0
-    sc2 = plot_spectral_scatter(ax[0, 2], np.arange(0, 282), np.squeeze(psdsW[:, imodel]), np.squeeze(psdsS[:, imodel]),
-                                np.squeeze(psdsW[:, 5]), np.squeeze(psdsS[:, 5]), " ", model[imodel], letters[2])
-    imodel = 2
-    sc3 = plot_spectral_scatter(ax[0, 3], np.arange(0, 282), np.squeeze(psdsW[:, imodel]), np.squeeze(psdsS[:, imodel]),
-                                np.squeeze(psdsW[:, 5]), np.squeeze(psdsS[:, 5]), " ", model[imodel], letters[3])
-    imodel = 3
-    sc4 = plot_spectral_scatter(ax[0, 4], np.arange(0, 282), np.squeeze(psdsW[:, imodel]), np.squeeze(psdsS[:, imodel]),
-                                np.squeeze(psdsW[:, 5]), np.squeeze(psdsS[:, 5]), " ", model[imodel], letters[4])
-
-    fig.text(0.05, 0.15, '150-350 km', ha='center', fontsize=14, rotation=90)
-    imodel = 4
-    sc0L = plot_spectral_scatter(ax[1, 0], np.arange(0, 282), np.squeeze(psdsWL[:, imodel]), np.squeeze(psdsSL[:, imodel]),
-                                 np.squeeze(psdsWL[:, 5]), np.squeeze(psdsSL[:, 5]), "SWOT", model[imodel], letters[5])
-    imodel = 1
-    sc1L = plot_spectral_scatter(ax[1, 1], np.arange(0, 282), np.squeeze(psdsWL[:, imodel]), np.squeeze(psdsSL[:, imodel]),
-                                 np.squeeze(psdsWL[:, 5]), np.squeeze(psdsSL[:, 5]), "SWOT", model[imodel], letters[6])
-    imodel = 0
-    sc2L = plot_spectral_scatter(ax[1, 2], np.arange(0, 282), np.squeeze(psdsWL[:, imodel]), np.squeeze(psdsSL[:, imodel]),
-                                 np.squeeze(psdsWL[:, 5]), np.squeeze(psdsSL[:, 5]), "SWOT", model[imodel], letters[7])
-    imodel = 2
-    sc3L = plot_spectral_scatter(ax[1, 3], np.arange(0, 282), np.squeeze(psdsWL[:, imodel]), np.squeeze(psdsSL[:, imodel]),
-                                 np.squeeze(psdsWL[:, 5]), np.squeeze(psdsSL[:, 5]), "SWOT", model[imodel], letters[8])
-    imodel = 3
-    sc4L = plot_spectral_scatter(ax[1, 4], np.arange(0, 282), np.squeeze(psdsWL[:, imodel]), np.squeeze(psdsSL[:, imodel]),
-                                 np.squeeze(psdsWL[:, 5]), np.squeeze(psdsSL[:, 5]), "SWOT", model[imodel], letters[9])
-
-    cbar_ax = fig.add_axes([0.12, 0.35, .8, 0.01])
-    cbar = fig.colorbar(sc3, cax=cbar_ax, orientation='horizontal', fraction=0.02, extend='both')
-    cbar.set_label("Boxes Index")
-    plt.tight_layout()
-
-    save(fig, cfg, "scatter_global_cumration_modelSWOT2_V3_150-350")
+    save(fig, cfg, "scatter_global_cumspectrum_modelSWOT2_V4_50-350")
     print(f"done ({cfg.reads} spectra reads)")
 
 

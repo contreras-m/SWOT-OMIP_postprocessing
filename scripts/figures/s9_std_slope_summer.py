@@ -8,8 +8,12 @@ savefig is ACTIVE here: FigV2/std_slope_season_model_summer_50-150.png). Data
 chain = cell 9 (slope statistics on the 50-150 km band for the 7-key model
 list, remapped to global maps), shared with the other slope scripts and
 factored into scripts/figures/_slope_helpers.py (load_slope_maps; plot_fig =
-cell 4). Notebook quirk kept verbatim: the colorbar label says "winter"
-although the panels plot the summer slope std.
+cell 4). The notebook quirk of the colorbar label saying "winter" on this
+SUMMER figure (contreras-m had offered to fix it) is CORRECTED in the
+2026-12-09 layout-harmonization round: the label now reads
+"Std. of spectral slope (summer)" (formerly "Slope spectra winter", which
+also omitted the std), with integer ticks, and the typography comes from
+src/figstyle.py via rcParams.
 
 Recorded deviations from the notebook (only these):
 - data reads: the notebook's cs.season_slope -> read_season online S3 reads
@@ -26,6 +30,11 @@ Recorded deviations from the notebook (only these):
 - plt.show() is replaced by save() writing <stem>.png + <stem>.pdf (300 dpi,
   tight bbox) under figures_out/ -- the notebook's active savefig wrote a
   300 dpi PNG only (FigV2/std_slope_season_model_summer_50-150.png).
+
+Wave-3 round (2026-12-10, author-approved): the std maps render in their
+own perceptually-uniform colormap figstyle.CMAP_STD (cividis), distinct
+from the slope maps' viridis_r, so the two figure families cannot be
+confused at a glance (S7 likewise).
 """
 
 import argparse
@@ -41,6 +50,7 @@ import numpy as np
 import cartopy.crs as ccrs
 
 import position_function as pf
+from figstyle import CMAP_STD, SLOPE_STD_SUMMER_CBAR
 from _region_helpers import reader_from
 from _slope_helpers import load_slope_maps, plot_fig
 
@@ -68,21 +78,22 @@ def main() -> None:
     fig, ax = plt.subplots(3, 2, figsize=(10, 8), subplot_kw={'projection': ccrs.PlateCarree()})
     fig.subplots_adjust(wspace=0.2, hspace=0.2)
     imodel = 6
-    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 0, 0, '(a) ')
+    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 0, 0, '(a) ', cmap=CMAP_STD)
     imodel = 5
-    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 0, 1, '(b) ')
+    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 0, 1, '(b) ', cmap=CMAP_STD)
     imodel = 1
-    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 1, 0, '(c) ')
+    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 1, 0, '(c) ', cmap=CMAP_STD)
     imodel = 0
-    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 1, 1, '(d) ')
+    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 1, 1, '(d) ', cmap=CMAP_STD)
     imodel = 3
-    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 2, 0, '(e) ')
+    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 2, 0, '(e) ', cmap=CMAP_STD)
     imodel = 4
-    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 2, 1, '(f) ')
+    ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, s_slopeS2, valmin, valmax, model, 2, 1, '(f) ', cmap=CMAP_STD)
 
     cbar_ax = fig.add_axes([0.92, 0.1, 0.01, .8])
     cbar = fig.colorbar(mesh, cax=cbar_ax, orientation='vertical', fraction=0.03, extend='both')
-    cbar.set_label("Slope spectra winter")
+    cbar.set_label(SLOPE_STD_SUMMER_CBAR)
+    cbar.set_ticks(np.arange(valmin, valmax, 1))
 
     save(fig, cfg, "std_slope_season_model_summer_50-150")
     print(f"done ({cfg.reads} spectra reads)")

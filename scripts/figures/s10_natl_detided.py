@@ -18,8 +18,8 @@ models list has no GEOMAR, so the helper's GEOMAR branch never triggers.
 
 Recorded deviations from the notebook (only these):
 - the notebook's reads (folder="GLOBALv2/" + read_json_local, i.e.
-  relative-cwd paths) are replaced by read(key, box, season) from
-  _common (--online: anonymous DIVE): recorded in _region_helpers.
+  relative-cwd paths) are replaced by read(key, box, season) from _common
+  (--online: anonymous DIVE): recorded in _region_helpers.
 - the globa_JFM.png side-product that plot_psd re-saves to the cwd after
   every inset plot is removed at the end of the run (the render effects
   it caused are baked into the figure; only the junk file goes).
@@ -28,6 +28,12 @@ Recorded deviations from the notebook (only these):
   PNG + PDF, tight bounding box.
 - the importlib.reload(pp2X) ritual of cells 2/5/8 is not carried
   (module hygiene; no plotting effect).
+
+2026-12-09 layout harmonization (author-approved): model colors/linestyles/
+labels come from src/figstyle.py -- GLO36-DETIDED stays lime solid, GLO36
+changes from darkgreen dotted to green dashed to match Fig 1 and Fig 4 g/h
+-- the map now carries a region title ("North Atlantic Region", matching
+Fig 1a), and the shared inset size/tick set of _region_helpers applies.
 """
 
 from pathlib import Path
@@ -42,6 +48,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 import position_function as pf
+from figstyle import model_style
 from _region_helpers import plot_boxspectrum_gs, reader_from
 
 
@@ -54,13 +61,7 @@ def main() -> None:
 
     # --------------------- notebook cell 8 ---------------------
     models = ["GLO36V1NOTIDE", "GLO36V1", "SWOT"]
-    modellabel = ["GLO36-DETIDED", "GLO36", "SWOT"]
-
-    lst = ['solid', 'dotted', 'solid']
-
-    colors = ['lime',
-              "darkgreen",
-              "k"]
+    colors, lst, modellabel = model_style(models)
 
     regcoordA = [-80, -20, -10, 50]
     north_boxes, south_boxes = pf.position_boxes_northsouth(_common.GEOJSON)
@@ -68,8 +69,8 @@ def main() -> None:
     cds = regcoordA
     fig = plt.figure(figsize=(12, 13))
     plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
-                        '', north_boxes, south_boxes, colors, lst, read,
-                        box_legend=0)
+                        'North Atlantic Region', north_boxes, south_boxes,
+                        colors, lst, read, box_legend=0)
 
     save(fig, cfg, "NATL_modelsswot_detided")
     print(f"done ({cfg.reads} spectra reads)")
