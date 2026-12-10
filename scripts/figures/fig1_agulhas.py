@@ -40,6 +40,13 @@ Wave-4 round (2026-12-10, author-approved): the legend order becomes
 SWOT, GEOMAR, then the global models in Fig 2's order (models list
 reordered -- self-consistent through load_spectrum + model_style), and the
 curves switch to the wave-4 figstyle palette (Okabe-Ito, all solid).
+
+Wave-5 round (2026-12-10, author-approved): the rows move closer (the AG
+map rect y0 0.05 -> 0.105 in _region_helpers -- ~69 pt of blank band
+between the panels' x labels and the "(c)" title shrinks to ~17 pt), and
+SWOT is drawn at the forefront everywhere in this figure (zorder 10: the
+(a)/(b) spectra panels via _thicken_swot, the (c) map insets via
+_region_helpers._swot_on_top). The legend order (wave-4) is untouched.
 """
 
 import argparse
@@ -61,10 +68,14 @@ from _region_helpers import load_spectrum, plot_boxspectrum, reader_from
 
 def _thicken_swot(ax):
     """Wave-3 (author-approved): SWOT = the observational reference, drawn
-    thicker than the models in the Fig 1 spectra panels."""
+    thicker than the models in the Fig 1 spectra panels. Wave-5
+    (author-approved): also lifted to the forefront (zorder 10) so the model
+    curves no longer overdraw it -- the legend order (draw order, wave-4)
+    is untouched."""
     for ln in ax.get_lines():
         if ln.get_label() == "SWOT":
             ln.set_linewidth(SWOT_LW)
+            ln.set_zorder(10)
 
 
 def main() -> None:

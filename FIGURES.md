@@ -30,7 +30,7 @@ upstream with it.
 
 | Figure | Paper repo file (tex-referenced) | Producer script | Notebook source (cells) | Status |
 |---|---|---|---|---|
-| Fig 1 | `Figures/agulhas_modelsswot.png` | `fig1_agulhas.py` | `region_plot_spectr_noonl_AG-Copy1-IMPR` (10) | ready — 2026-12-10 wave-3: spectra (a)/(b) on the top row, map at the bottom (c); SWOT curve thicker; AG insets 0.08 again (author-approved); 2026-12-10 wave-4: legend order SWOT, GEOMAR, then globals in Fig 2's order; Okabe-Ito palette, all curves solid (author-approved) |
+| Fig 1 | `Figures/agulhas_modelsswot.png` | `fig1_agulhas.py` | `region_plot_spectr_noonl_AG-Copy1-IMPR` (10) | ready — 2026-12-10 wave-3: spectra (a)/(b) on the top row, map at the bottom (c); SWOT curve thicker; AG insets 0.08 again (author-approved); 2026-12-10 wave-4: legend order SWOT, GEOMAR, then globals in Fig 2's order; Okabe-Ito palette, all curves solid (author-approved); 2026-12-10 wave-5: rows closer (map y0 0.105; band 69->17 pt), SWOT at the forefront everywhere (zorder 10; author-approved) |
 | Fig 2 | `Figures/scatter_global_cumspectrum_modelSWOT2_V4_50-350.png` | `fig2_cumsd_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,12,13) + `plot_cumpsd_scatterplt_SI` (5,9,10) | ready — 2026-12-03 redesign: scatter block switched to pooled cumulative spectra (former S2 content) with latitude/turbo coloring; map + ratio scatters moved to S2 (author-approved); 2026-12-10 wave-3: scatters on TOP (a-j, titled by model), sections below (k-v), full-height section colorbars (author-approved) |
 | Fig 3 | `Figures/meanlatratio_modelsswot_winter_v2.pdf` | `fig3_meanlat_winter.py` | `plotscale_ratioSWOT_meanlat_V3` (4,6,8,10,12) | ready (needs `data/Rossby_radius.nc`) — 2026-12-02: band statistic mean→median (contaminated boxes would dominate the arithmetic mean; see `data/qc_flagged_boxes.md`, author-approved) |
 | Fig 4 | `Figures/winterslope_season_zonalaverage_V2_50-150.png` | `fig4_winterslope_zonal.py` | `plot_slope_onl_v3+tides` (4,5,7,9,12) | ready — 2026-11-29 redesign: (g)/(h) transposed, latitude on y (author-approved; matches Vergara et al. 2019); 2026-12-10 wave-3: viridis_r (small slopes = yellow), taller (g)/(h), one shared bottom legend, thicker SWOT (author-approved); 2026-12-10 wave-4: legend moved up + reordered (SWOT first, DETIDED after GLO36), (g)/(h) x-labels = "Spectral slope (winter/summer)", Okabe-Ito palette (author-approved) |
@@ -108,6 +108,23 @@ pixel-identical to the pre-redesign output; the 2026-12-03 relocation
 reproduces every ratio-scatter R2 exactly and the sections block verbatim).
 
 ## NOTES — quirks resolved / kept (paper-impacting items for contreras-m)
+
+- **Wave-5 round — DONE (2026-12-10, author-approved)**: fifth wave, fixing
+  the author's 2 comments on the wave-4 Fig 1. (1) The rows move closer: the
+  AG map rect y0 0.05 -> 0.105 (the wave-3 layout left ~69 pt of blank band
+  between the spectra panels' x-labels and the "(c)" title, measured on
+  the PDF text layer; final band 17.1 pt, figure ~52 pt shorter). (2) SWOT
+  at the forefront: zorder 10 lifted in the (c) map insets
+  (`_region_helpers._swot_on_top`) AND in the (a)/(b) spectra panels
+  (`_thicken_swot` now also sets zorder) — the psds draw order, and with it
+  the wave-4 legend order (SWOT first), is untouched; the GS/S10 variant is
+  unaffected (its model list already draws SWOT last). No paper-text
+  changes (the caption is silent on spacing/stacking). Verification:
+  pytest 29; gap probe 17.1 pt; word-overlap sweep 0; OCR checklist PASS
+  x6 (black-on-top at crossings in 7 insets + (a)/(b), legend order,
+  bottom-edge labels unclipped); contact sheets
+  `figure_runs/wave5-20261210/` (Fig1 "different" — both changes visible;
+  untouched figures near-identical).
 
 - **Wave-4 round — DONE (2026-12-10, author-approved)**: fourth wave,
   fixing the author's 6 comments on the wave-3 figures. (1) Fig 1 legend

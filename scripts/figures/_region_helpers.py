@@ -67,6 +67,15 @@ clearance at 0.08), GS (S10) keeps 0.065 (its ~96 pt pitch was the binding
 constraint of the review-fix measurement). The AG map moves to the BOTTOM
 of Fig 1 (panel c, rect [0.15, 0.05, 0.7, 0.45]) under the two spectra
 panels; the GS variant is unchanged.
+
+Wave-5 round (2026-12-10, author-approved): the AG map rect rises
+y0 0.05 -> 0.105 -- the wave-3 layout left ~69 pt of blank band between
+the spectra panels' x labels and the "(c)" title, the rows move ~52 pt
+closer (final band ~17 pt, text-layer verified). SWOT is drawn at the
+FOREFRONT of the map insets (zorder 10 after each inset plot_psd) -- the
+psds list order, and with it the legend order (wave-4: SWOT first), is
+untouched; only the visual stacking changes. The GS variant is
+unchanged (its model list already draws SWOT last).
 """
 
 from __future__ import annotations
@@ -109,6 +118,16 @@ def _savefig_scratch() -> str:
 # ---------------------------------------------------------------- AG variant
 
 
+def _swot_on_top(ax):
+    """Wave-5 (author-approved): SWOT drawn at the forefront of the map
+    insets (zorder 10) instead of at the back (it is first in the psds
+    list). The list order -- and with it the legend order (wave-4: SWOT
+    first) -- is untouched; only the visual stacking changes."""
+    for ln in ax.get_lines():
+        if ln.get_label() == "SWOT":
+            ln.set_zorder(10)
+
+
 def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
                      region_name, north_boxes, south_boxes, colors, lsts,
                      read, box_legend=0):
@@ -119,7 +138,10 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
     # Wave-3 (2026-12-10, author-approved): the map sits at the BOTTOM of
     # Fig 1 (panel c; the two spectra panels a/b moved above it). fig1 is
     # the only caller of the AG variant.
-    ax = fig.add_axes([0.15, 0.05, 0.7, 0.45], projection=ccrs.PlateCarree())
+    # Wave-5 (2026-12-10, author-approved): y0 0.05 -> 0.105 -- closes the
+    # over-large gap to the spectra panels above (~69 pt of blank band
+    # measured on the wave-4 PDF; final band ~17 pt).
+    ax = fig.add_axes([0.15, 0.105, 0.7, 0.45], projection=ccrs.PlateCarree())
     ax.set_extent([cds[0] - 2, cds[1] + 2, cds[2] - 2, cds[3] + 2], crs=ccrs.PlateCarree())
     gl = ax.gridlines(
         crs=ccrs.PlateCarree(),
@@ -235,6 +257,7 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
         ibox = ibox + 1
         plt.axhline(y=1, color='gray', linestyle='--')
         inset_ax.set_ylim([1e-1, 1e1])
+        _swot_on_top(inset_ax)
     ax.set_extent([cds[0] - 2, cds[1] + 2, cds[2] - 2, cds[3] + 2], crs=ccrs.PlateCarree())
     return
 
