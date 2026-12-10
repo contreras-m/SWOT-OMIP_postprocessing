@@ -1,0 +1,594 @@
+{
+ "generated": "2026-12-10",
+ "cache": "/Users/lesommer/git/SWOT-OMIP/SWOT-OMIP_postprocessing/figure_cache/GLOBALv2",
+ "rules": {
+  "wl_min_km": 150.0,
+  "wl_max_km": 350.0,
+  "ratio_threshold": 5.0,
+  "collapse_threshold": 0.3333333333333333,
+  "m1": "R(model, box, season) > ratio_threshold, per season (season-aware)",
+  "m2": "P_SWOT(winter)/P_SWOT(summer) < collapse_threshold, hemisphere-aware winter; box-level, all models"
+ },
+ "downstream": "Fig 3 / S5 band statistics exclude a box for a model if M1-flagged in either season, or if it is an M2 box",
+ "flagged_boxes": {
+  "1": {
+   "lon": [
+    -170.0,
+    -160.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 2.313,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 49.08,
+     "R_JAS": 10.63,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "2": {
+   "lon": [
+    -160.0,
+    -150.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 3.8218,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 50.09,
+     "R_JAS": 15.3,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "3": {
+   "lon": [
+    -150.0,
+    -140.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 1.5358,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 5.44,
+     "R_JAS": 14.2,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "4": {
+   "lon": [
+    -140.0,
+    -130.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 1.2843,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 4.51,
+     "R_JAS": 11.02,
+     "JFM": false,
+     "JAS": true
+    }
+   }
+  },
+  "11": {
+   "lon": [
+    -60.0,
+    -50.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 0.4726,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 26.92,
+     "R_JAS": 82.36,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "12": {
+   "lon": [
+    -50.0,
+    -40.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 1.0901,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 20.84,
+     "R_JAS": 28.06,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "13": {
+   "lon": [
+    -40.0,
+    -30.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 2.1681,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 70.28,
+     "R_JAS": 62.61,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "14": {
+   "lon": [
+    -30.0,
+    -20.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 0.1692,
+   "m2": true,
+   "m1": {
+    "GLO12V4": {
+     "R_JFM": 0.9,
+     "R_JAS": 22.02,
+     "JFM": false,
+     "JAS": true
+    },
+    "LLC4320": {
+     "R_JFM": 101.66,
+     "R_JAS": 542.84,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "15": {
+   "lon": [
+    -20.0,
+    -10.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 0.0444,
+   "m2": true,
+   "m1": {
+    "GLO12V4": {
+     "R_JFM": 1.47,
+     "R_JAS": 29.81,
+     "JFM": false,
+     "JAS": true
+    },
+    "GLO36V1": {
+     "R_JFM": 1.06,
+     "R_JAS": 31.75,
+     "JFM": false,
+     "JAS": true
+    },
+    "GLO36V1NOTIDE": {
+     "R_JFM": 1.04,
+     "R_JAS": 31.17,
+     "JFM": false,
+     "JAS": true
+    },
+    "LLC4320": {
+     "R_JFM": 94.49,
+     "R_JAS": 2166.21,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "16": {
+   "lon": [
+    -10.0,
+    0.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 0.4166,
+   "m2": false,
+   "m1": {
+    "GLO12V4": {
+     "R_JFM": 0.61,
+     "R_JAS": 5.96,
+     "JFM": false,
+     "JAS": true
+    },
+    "LLC4320": {
+     "R_JFM": 16.03,
+     "R_JAS": 90.02,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "17": {
+   "lon": [
+    0.0,
+    10.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 1.3276,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 35.95,
+     "R_JAS": 118.94,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "18": {
+   "lon": [
+    10.0,
+    20.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 1.8835,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 20.2,
+     "R_JAS": 12.21,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "19": {
+   "lon": [
+    20.0,
+    30.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 1.2507,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 4.94,
+     "R_JAS": 6.23,
+     "JFM": false,
+     "JAS": true
+    }
+   }
+  },
+  "20": {
+   "lon": [
+    30.0,
+    40.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 0.2594,
+   "m2": true,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 45.77,
+     "R_JAS": 182.2,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "21": {
+   "lon": [
+    70.0,
+    80.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 0.279,
+   "m2": true,
+   "m1": {
+    "GLO12V4": {
+     "R_JFM": 1.09,
+     "R_JAS": 7.28,
+     "JFM": false,
+     "JAS": true
+    },
+    "GLO36V1": {
+     "R_JFM": 2.61,
+     "R_JAS": 8.36,
+     "JFM": false,
+     "JAS": true
+    },
+    "GLO36V1NOTIDE": {
+     "R_JFM": 2.4,
+     "R_JAS": 8.44,
+     "JFM": false,
+     "JAS": true
+    },
+    "LLC4320": {
+     "R_JFM": 4.43,
+     "R_JAS": 28.49,
+     "JFM": false,
+     "JAS": true
+    }
+   }
+  },
+  "22": {
+   "lon": [
+    150.0,
+    160.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 1.0771,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 12.34,
+     "R_JAS": 22.62,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "23": {
+   "lon": [
+    160.0,
+    170.0
+   ],
+   "lat": [
+    -70.0,
+    -60.0
+   ],
+   "north": false,
+   "collapse": 2.49,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 1.8,
+     "R_JAS": 6.61,
+     "JFM": false,
+     "JAS": true
+    }
+   }
+  },
+  "26": {
+   "lon": [
+    -170.0,
+    -160.0
+   ],
+   "lat": [
+    -60.0,
+    -50.0
+   ],
+   "north": false,
+   "collapse": 0.7505,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 3.08,
+     "R_JAS": 5.43,
+     "JFM": false,
+     "JAS": true
+    }
+   }
+  },
+  "40": {
+   "lon": [
+    -10.0,
+    0.0
+   ],
+   "lat": [
+    -60.0,
+    -50.0
+   ],
+   "north": false,
+   "collapse": 1.3,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 4.29,
+     "R_JAS": 5.64,
+     "JFM": false,
+     "JAS": true
+    }
+   }
+  },
+  "86": {
+   "lon": [
+    110.0,
+    120.0
+   ],
+   "lat": [
+    -50.0,
+    -40.0
+   ],
+   "north": false,
+   "collapse": 1.1334,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 5.7,
+     "R_JAS": 5.07,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "91": {
+   "lon": [
+    160.0,
+    170.0
+   ],
+   "lat": [
+    -50.0,
+    -40.0
+   ],
+   "north": false,
+   "collapse": 0.9168,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 4.78,
+     "R_JAS": 8.99,
+     "JFM": false,
+     "JAS": true
+    }
+   }
+  },
+  "186": {
+   "lon": [
+    150.0,
+    160.0
+   ],
+   "lat": [
+    -10.0,
+    0.0
+   ],
+   "north": false,
+   "collapse": 0.9237,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 7.09,
+     "R_JAS": 7.4,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  },
+  "198": {
+   "lon": [
+    -90.0,
+    -80.0
+   ],
+   "lat": [
+    0.0,
+    10.0
+   ],
+   "north": true,
+   "collapse": 1.6018,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 3.56,
+     "R_JAS": 6.81,
+     "JFM": false,
+     "JAS": true
+    }
+   }
+  },
+  "199": {
+   "lon": [
+    -50.0,
+    -40.0
+   ],
+   "lat": [
+    0.0,
+    10.0
+   ],
+   "north": true,
+   "collapse": 0.6232,
+   "m2": false,
+   "m1": {
+    "LLC4320": {
+     "R_JFM": 5.75,
+     "R_JAS": 4.44,
+     "JFM": true,
+     "JAS": false
+    }
+   }
+  },
+  "275": {
+   "lon": [
+    -170.0,
+    -160.0
+   ],
+   "lat": [
+    50.0,
+    60.0
+   ],
+   "north": true,
+   "collapse": 2.122,
+   "m2": false,
+   "m1": {
+    "GLO36V1": {
+     "R_JFM": 10.94,
+     "R_JAS": 29.66,
+     "JFM": true,
+     "JAS": true
+    },
+    "LLC4320": {
+     "R_JFM": 115.59,
+     "R_JAS": 228.91,
+     "JFM": true,
+     "JAS": true
+    }
+   }
+  }
+ }
+}
