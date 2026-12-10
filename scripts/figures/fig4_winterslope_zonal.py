@@ -39,6 +39,14 @@ rotated ylabel; the map colorbar label is
 "Spectral slope (winter)" (the old "Ratio Slope spectra Winter/Summer"
 was a leftover from the S6 ratio figure -- the maps are winter slopes)
 with integer ticks; typography comes from figstyle via rcParams.
+
+Wave-3 round (2026-12-10, author-approved): (g)/(h) become slightly taller
+(gridspec height_ratios [1, 1, 1, 1.3]), the two per-panel legends are
+replaced by ONE figure-level legend below the pair (nothing hidden behind
+the other panel's legend), and the SWOT curve is drawn thicker than the
+models (2.5 vs the 1.5 default) as the observational reference. The maps
+render in figstyle.CMAP_SLOPE (viridis_r since this round: small slopes =
+yellow).
 """
 
 import argparse
@@ -85,21 +93,26 @@ def main() -> None:
     lon_edges2, lat_edges2 = np.meshgrid(lon_edges[:-1], lat_edges[:-1])
 
     fig = plt.figure(figsize=(10, 10))
-    fig.subplots_adjust(wspace=0.1, hspace=0.3)
+    # wave-3: hspace 0.3 -> 0.42 -- the taller (g)/(h) row shrank the map
+    # rows, which brought the row titles within ~0.2 pt of the gridline
+    # labels of the row above (text-layer probe, 2026-12-10).
+    fig.subplots_adjust(wspace=0.1, hspace=0.42, bottom=0.16)
+
+    # wave-3: the zonal-average pair (g)/(h) is slightly taller than the
+    # three map rows, and the single shared legend sits below both.
+    gs = fig.add_gridspec(4, 2, height_ratios=[1, 1, 1, 1.3])
 
     ax = np.empty((4, 2), dtype=object)
 
     for r in range(4):
         for c in range(2):
-            idx = r * 2 + c + 1
-
             if r < 3:
                 ax[r, c] = fig.add_subplot(
-                    4, 2, idx,
+                    gs[r, c],
                     projection=ccrs.PlateCarree()
                 )
             else:
-                ax[r, c] = fig.add_subplot(4, 2, idx)
+                ax[r, c] = fig.add_subplot(gs[r, c])
 
     imodel = 6
     ax, mesh = plot_fig(ax, imodel, lon_edges2, lat_edges2, m_slopeW2, valmin, valmax, model, 0, 0, '(a) ')
@@ -119,9 +132,12 @@ def main() -> None:
     cbar.set_label(SLOPE_WINTER_CBAR)
     cbar.set_ticks(np.arange(valmin, valmax, 1))
 
+    # wave-3: SWOT drawn thicker than the models (observational reference);
+    # no per-panel legends -- one figure-level legend below the pair.
     for i in range(len(colors)):
+        lw = 2.5 if model[i] == "SWOT" else 1.5
         ax[3, 0].plot(np.nanmean(m_slopeW2[i, :, :], axis=1).T, lat_edges[:-1], label=model[i],
-                      color=colors[i], linestyle=lsty[i])
+                      color=colors[i], linestyle=lsty[i], linewidth=lw)
     ax[3, 0].set_ylabel("Latitude")
     ax[3, 0].set_xlabel("Slope spectra")
     ax[3, 0].set_title('(g) Zonal average slope spectra winter')
@@ -131,23 +147,25 @@ def main() -> None:
     ax[3, 0].axvline(x=2, linestyle=':', linewidth=1)
     ax[3, 0].axvline(x=4, linestyle=':', linewidth=1)
     ax[3, 0].axvline(x=6, linestyle=':', linewidth=1)
-    ax[3, 0].legend(loc='upper right', handlelength=2, handletextpad=0.4,
-                    borderaxespad=2.0, fontsize=FS.legend, framealpha=0.9)
 
     for i in range(len(colors)):
+        lw = 2.5 if model[i] == "SWOT" else 1.5
         ax[3, 1].plot(np.nanmean(m_slopeS2[i, :, :], axis=1).T, lat_edges[:-1], label=model[i],
-                      color=colors[i], linestyle=lsty[i])
+                      color=colors[i], linestyle=lsty[i], linewidth=lw)
     ax[3, 1].set_title('(h) Zonal average slope spectra summer')
     ax[3, 1].set_ylabel("Latitude")
     ax[3, 1].set_xlabel("Slope spectra")
-    ax[3, 1].legend(loc='upper right', handlelength=2, handletextpad=0.4,
-                    borderaxespad=2.0, fontsize=FS.legend, framealpha=0.9)
     ax[3, 1].set_xlim([1, 8])
     ax[3, 1].set_ylim([-70, 60])
     ax[3, 1].set_yticks([-60, -40, -20, 0, 20, 40, 60])
     ax[3, 1].axvline(x=2, linestyle=':', linewidth=1)
     ax[3, 1].axvline(x=4, linestyle=':', linewidth=1)
     ax[3, 1].axvline(x=6, linestyle=':', linewidth=1)
+
+    handles, labels = ax[3, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(labels),
+               fontsize=FS.legend, framealpha=0.9, columnspacing=1.2,
+               bbox_to_anchor=(0.5, 0.0))
 
     save(fig, cfg, "winterslope_season_zonalaverage_V2_50-150")
     print(f"done ({cfg.reads} spectra reads)")

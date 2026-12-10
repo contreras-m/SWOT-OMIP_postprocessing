@@ -29,6 +29,11 @@ Recorded deviations from the notebook (only these):
 - plt.show() is replaced by save() writing <stem>.png + <stem>.pdf (300 dpi,
   tight bbox) under figures_out/ -- the notebook's active savefig wrote a
   300 dpi PNG only (FigV2/slope_season_model_summer_50-150.png).
+
+Wave-3 round (2026-12-10, author-approved): the slope maps render in
+figstyle.CMAP_SLOPE = viridis_r (small slopes = yellow), shared with Fig 4
+a-f via the plot_fig default; the std twins S7/S9 get their own CMAP_STD
+(cividis) so the families stay visually distinct.
 """
 
 import argparse

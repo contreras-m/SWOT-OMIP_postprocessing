@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Figure S2 -- the 10x10 box map (a) plus the winter/summer ratio-of-
-cumulative-spectra scatters (b-k) of the models versus SWOT.
+"""Figure S2 -- the winter/summer ratio-of-cumulative-spectra scatters
+(a)-(j) of the models versus SWOT (the 10x10 box map moved to Figure S11,
+s11_boxmap.py, in the wave-3 round).
 
 Paper reference: Figures_SI/boxmap_cumratio_scatter_modelSWOT2_150-350.png.
 
@@ -33,10 +34,14 @@ as superscript mathtext and the dashed 1:1 lines span exactly the axis
 limits (via the shared _cumsd_helpers), the band labels and box-index digits
 use the shared figstyle sizes, the colorbar reads "Box index" (formerly
 "Boxes Index"), and the typography comes from src/figstyle.py via rcParams.
+
+Wave-3 round (2026-12-10, author-approved): the box map (panel a) becomes
+its own supplementary figure -- s11_boxmap.py (Figure S11) -- and S2 keeps
+ONLY the ratio scatters, relettered (a)-(j) (former (b)-(k)); the shared
+"Box index" colorbar moves below the scatter block.
 """
 
 import argparse
-import json
 
 import _common
 from _common import add_arguments, resolve, save
@@ -45,10 +50,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-
-import cartopy.crs as ccrs
-import cartopy.feature as cfeature
-from shapely.geometry import shape
 
 import position_function as pf
 from figstyle import BOX_INDEX_CBAR, FS
@@ -67,9 +68,6 @@ def main() -> None:
     north_boxes, south_boxes = pf.position_boxes_northsouth(boxesjson)
     selected = pf.position_boxes(boxesjson)
 
-    with open(boxesjson) as f:
-        data = json.load(f)
-
     models = ["GLO12V4", "GLO36V1", "NOC12", "NOC025", "LLC4320", "SWOT"]
 
     psdsW, psdsS, freqJAS = season_cum(read, models, selected, 50, 150,
@@ -79,46 +77,9 @@ def main() -> None:
                                           north_boxes, south_boxes, 'JFM', 'JAS')
 
     model = ["GLO12", "GLO36", "NOC12", "NOC025", "LLC4320", "SWOT"]
-    letters = ["(b)", "(c)", "(d)", "(e)", "(f)", "(g)", "(h)", "(i)", "(j)", "(k)"]
+    letters = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)", "(h)", "(i)", "(j)"]
 
-    fig = plt.figure(figsize=(14, 11))
-
-    ax_big = fig.add_subplot(
-        fig.add_gridspec(1, 1, left=0.06, right=0.98, top=0.97, bottom=0.60)[0],
-        projection=ccrs.PlateCarree()
-    )
-
-    ax_big.set_global()
-    ax_big.add_feature(cfeature.LAND, facecolor="lightgray")
-    ax_big.add_feature(cfeature.COASTLINE)
-
-    for i, feature in enumerate(data["features"]):
-
-        poly = shape(feature["geometry"])
-
-        ax_big.add_geometries(
-            [poly],
-            ccrs.PlateCarree(),
-            edgecolor="black",
-            facecolor="none",
-            linewidth=0.8
-        )
-
-        lon_min, lat_min, lon_max, lat_max = poly.bounds
-        lon_c = 0.5 * (lon_min + lon_max)
-        lat_c = 0.5 * (lat_min + lat_max)
-
-        ax_big.text(
-            lon_c, lat_c,
-            str(i),
-            transform=ccrs.PlateCarree(),
-            ha="center",
-            va="center",
-            fontsize=FS.index,
-            color="red"
-        )
-
-    ax_big.set_title("(a) 10°×10° Boxes with Index Numbers")
+    fig = plt.figure(figsize=(14, 6.5))
 
     gs_scatters = fig.add_gridspec(
         2, 5,
@@ -126,8 +87,8 @@ def main() -> None:
         wspace=0.4,
         left=0.08,
         right=0.99,
-        top=0.44,
-        bottom=0.03
+        top=0.90,
+        bottom=0.14
     )
 
     ax = np.empty((2, 5), dtype=object)
@@ -174,7 +135,7 @@ def main() -> None:
     sc4L = plot_spectral_scatter(ax[1, 4], np.arange(0, 282), np.squeeze(psdsWL[:, imodel]), np.squeeze(psdsSL[:, imodel]),
                                  np.squeeze(psdsWL[:, 5]), np.squeeze(psdsSL[:, 5]), "SWOT", model[imodel], letters[9])
 
-    cbar_ax = fig.add_axes([0.12, 0.535, .8, 0.01])
+    cbar_ax = fig.add_axes([0.12, 0.04, .8, 0.01])
     cbar = fig.colorbar(sc3, cax=cbar_ax, orientation='horizontal', fraction=0.02, extend='both')
     cbar.set_label(BOX_INDEX_CBAR)
 

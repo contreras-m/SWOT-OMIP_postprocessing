@@ -59,6 +59,14 @@ inset size drops 0.08 -> 0.065 so the bottom digits clear the next row's
 wavelength band (S10 text layer: band gap 1.3 pt at 0.07, ~5.6 pt at
 0.065; 0.08 overprinted by 8 pt). Figure data, iteration order and
 legend anchors are unchanged.
+
+Wave-3 round (2026-12-10, author-approved): the inset size is per variant
+again -- AG (Fig 1c) back to 0.08 (the author found the 0.065 insets "a bit
+small"; the Agulhas map's ~124 pt inset row pitch leaves ~22 pt of band
+clearance at 0.08), GS (S10) keeps 0.065 (its ~96 pt pitch was the binding
+constraint of the review-fix measurement). The AG map moves to the BOTTOM
+of Fig 1 (panel c, rect [0.15, 0.05, 0.7, 0.45]) under the two spectra
+panels; the GS variant is unchanged.
 """
 
 from __future__ import annotations
@@ -70,7 +78,7 @@ from pathlib import Path
 
 import numpy as np
 
-from figstyle import FS, INSET_SIZE, INSET_WAVELENGTH_TICKS
+from figstyle import FS, INSET_SIZE_AG, INSET_SIZE_GS, INSET_WAVELENGTH_TICKS
 import plot_psd1Xglobal1 as pp2X
 
 
@@ -108,7 +116,10 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
     import cartopy.feature as cfeature
     import matplotlib.pyplot as plt
 
-    ax = fig.add_axes([0.15, 0.53, 0.7, 0.45], projection=ccrs.PlateCarree())
+    # Wave-3 (2026-12-10, author-approved): the map sits at the BOTTOM of
+    # Fig 1 (panel c; the two spectra panels a/b moved above it). fig1 is
+    # the only caller of the AG variant.
+    ax = fig.add_axes([0.15, 0.05, 0.7, 0.45], projection=ccrs.PlateCarree())
     ax.set_extent([cds[0] - 2, cds[1] + 2, cds[2] - 2, cds[3] + 2], crs=ccrs.PlateCarree())
     gl = ax.gridlines(
         crs=ccrs.PlateCarree(),
@@ -141,7 +152,7 @@ def plot_boxspectrum(fig, region_boxes, models, modellabel, cds, selected,
             ccrs.PlateCarree().transform_point(lon_c, lat_c, ccrs.PlateCarree())
         )
         x_fig, y_fig = fig.transFigure.inverted().transform((x_fig, y_fig))
-        w, h = INSET_SIZE, INSET_SIZE
+        w, h = INSET_SIZE_AG, INSET_SIZE_AG
 
         wlmin = 50
         wlmax = 600
@@ -304,7 +315,8 @@ def load_spectrum(read, region_boxes, models, season1, season2, Wl):
 def plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
                         region_name, north_boxes, south_boxes, colors, lsts,
                         read, box_legend=0):
-    """The GS notebook's map variant: map axes [0.1, 0.1, 0.7, 0.7], inset 0.065."""
+    """The GS notebook's map variant: map axes [0.1, 0.1, 0.7, 0.7], inset 0.065
+    (figstyle.INSET_SIZE_GS; the AG variant keeps the larger wave-3 size)."""
     import cartopy.crs as ccrs
     import cartopy.feature as cfeature
     import matplotlib.pyplot as plt
@@ -342,7 +354,7 @@ def plot_boxspectrum_gs(fig, region_boxes, models, modellabel, cds, selected,
             ccrs.PlateCarree().transform_point(lon_c, lat_c, ccrs.PlateCarree())
         )
         x_fig, y_fig = fig.transFigure.inverted().transform((x_fig, y_fig))
-        w, h = INSET_SIZE, INSET_SIZE
+        w, h = INSET_SIZE_GS, INSET_SIZE_GS
 
         wlmin = 50
         wlmax = 600

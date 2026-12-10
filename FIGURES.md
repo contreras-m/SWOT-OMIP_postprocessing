@@ -1,6 +1,6 @@
 # FIGURES.md — the paper figures, their scripts, and the workflow
 
-Every paper figure of `2026_swot-omip-paper-seasonality` (4 main + 10 SI) is
+Every paper figure of `2026_swot-omip-paper-seasonality` (4 main + 11 SI) is
 produced by a **parameterized script** in `scripts/figures/` — the
 producer-of-record. The notebooks stay as reader-facing exploration; the
 scripts are the canonical, minimal, reproducible path (offline spectra cache
@@ -28,20 +28,21 @@ upstream with it.
 
 | Figure | Paper repo file (tex-referenced) | Producer script | Notebook source (cells) | Status |
 |---|---|---|---|---|
-| Fig 1 | `Figures/agulhas_modelsswot.png` | `fig1_agulhas.py` | `region_plot_spectr_noonl_AG-Copy1-IMPR` (10) | ready |
-| Fig 2 | `Figures/scatter_global_cumspectrum_modelSWOT2_V4_50-350.png` | `fig2_cumsd_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,12,13) + `plot_cumpsd_scatterplt_SI` (5,9,10) | ready — 2026-12-03 redesign: scatter block switched to pooled cumulative spectra (former S2 content) with latitude/turbo coloring; map + ratio scatters moved to S2 (author-approved) |
+| Fig 1 | `Figures/agulhas_modelsswot.png` | `fig1_agulhas.py` | `region_plot_spectr_noonl_AG-Copy1-IMPR` (10) | ready — 2026-12-10 wave-3: spectra (a)/(b) on the top row, map at the bottom (c); SWOT curve thicker; AG insets 0.08 again (author-approved) |
+| Fig 2 | `Figures/scatter_global_cumspectrum_modelSWOT2_V4_50-350.png` | `fig2_cumsd_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,12,13) + `plot_cumpsd_scatterplt_SI` (5,9,10) | ready — 2026-12-03 redesign: scatter block switched to pooled cumulative spectra (former S2 content) with latitude/turbo coloring; map + ratio scatters moved to S2 (author-approved); 2026-12-10 wave-3: scatters on TOP (a-j, titled by model), sections below (k-v), full-height section colorbars (author-approved) |
 | Fig 3 | `Figures/meanlatratio_modelsswot_winter_v2.pdf` | `fig3_meanlat_winter.py` | `plotscale_ratioSWOT_meanlat_V3` (4,6,8,10,12) | ready (needs `data/Rossby_radius.nc`) — 2026-12-02: band statistic mean→median (contaminated boxes would dominate the arithmetic mean; see `data/qc_flagged_boxes.md`, author-approved) |
-| Fig 4 | `Figures/winterslope_season_zonalaverage_V2_50-150.png` | `fig4_winterslope_zonal.py` | `plot_slope_onl_v3+tides` (4,5,7,9,12) | ready — 2026-11-29 redesign: (g)/(h) transposed, latitude on y (author-approved; matches Vergara et al. 2019) |
-| S1 | `Figures_SI/agulhas_spectrum_geomarperyear.png` | `s1_agulhas_geomar_peryear.py` | AG notebook (11) | ready |
-| S2 | `Figures_SI/boxmap_cumratio_scatter_modelSWOT2_150-350.png` | `s2_boxmap_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,10,12,13) | ready — 2026-12-03 redesign: box map (a) + ratio scatters (b)-(k) relocated from Fig 2 (author-approved) |
+| Fig 4 | `Figures/winterslope_season_zonalaverage_V2_50-150.png` | `fig4_winterslope_zonal.py` | `plot_slope_onl_v3+tides` (4,5,7,9,12) | ready — 2026-11-29 redesign: (g)/(h) transposed, latitude on y (author-approved; matches Vergara et al. 2019); 2026-12-10 wave-3: viridis_r (small slopes = yellow), taller (g)/(h), one shared bottom legend, thicker SWOT (author-approved) |
+| S1 | `Figures_SI/agulhas_spectrum_geomarperyear.png` | `s1_agulhas_geomar_peryear.py` | AG notebook (11) | ready — 2026-12-10 wave-3 BUG FIX: "Mean" was GLO12 (notebook cell 11 plots column 0 of the 7-model list), now the GEOMAR 3-yr mean drawn on top (author-approved; see NOTES) |
+| S2 | `Figures_SI/boxmap_cumratio_scatter_modelSWOT2_150-350.png` | `s2_boxmap_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,10,12,13) | ready — 2026-12-03 redesign: box map (a) + ratio scatters (b)-(k) relocated from Fig 2 (author-approved); 2026-12-10 wave-3: map split out to S11, scatters relettered (a)-(j) (author-approved) |
 | S3 | `Figures_SI/scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350.png` | `s3_cumsd_ratio_tides.py` | `plot_cumpsd_ratio-scatter` (5,7,12,15,16,17) | ready — 2026-11-29 redesign: sections transposed (latitude on y) + panel letters fixed to match the caption (author-approved) |
 | S4 | `Figures_SI/cumspectrumratio_model_50-150.pdf` | `s4_cumratio_map.py` | `plot_cumratio_map` (contreras-m upload 9886daf: cells 4,6,8,10) | ready — caption updated to (a-f) in the paper repo (2026-11-25) |
 | S5 | `Figures_SI/meanlatratio_modelsswot_summer_v2.pdf` | `s5_meanlat_summer.py` | plotscale (4,6,8,10,13) | ready (Rossby) — 2026-12-02: band statistic mean→median (see Fig 3 row, `data/qc_flagged_boxes.md`) |
 | S6 | `Figures_SI/ratioslope_season_model_50-150.pdf` | `s6_ratioslope.py` | slope notebook (4,5,7,9,11,13) | ready |
-| S7 | `Figures_SI/std_slope_season_model_winter_50-150.pdf` | `s7_std_slope_winter.py` | slope notebook (4,5,7,9,15) | ready |
-| S8 | `Figures_SI/slope_season_model_summer_50-150.pdf` | `s8_slope_summer.py` | slope notebook (4,5,7,9,16) | ready |
-| S9 | `Figures_SI/std_slope_season_model_summer_50-150.pdf` | `s9_std_slope_summer.py` | slope notebook (4,5,7,9,17) | ready |
+| S7 | `Figures_SI/std_slope_season_model_winter_50-150.pdf` | `s7_std_slope_winter.py` | slope notebook (4,5,7,9,15) | ready — 2026-12-10 wave-3: cividis (figstyle.CMAP_STD), distinct from the slope maps' viridis_r (author-approved) |
+| S8 | `Figures_SI/slope_season_model_summer_50-150.pdf` | `s8_slope_summer.py` | slope notebook (4,5,7,9,16) | ready — 2026-12-10 wave-3: viridis_r (small slopes = yellow; author-approved) |
+| S9 | `Figures_SI/std_slope_season_model_summer_50-150.pdf` | `s9_std_slope_summer.py` | slope notebook (4,5,7,9,17) | ready — 2026-12-10 wave-3: cividis (figstyle.CMAP_STD; author-approved) |
 | S10 | `Figures_SI/NATL_modelsswot_detided.png` | `s10_natl_detided.py` | `region_plot_spectr_noonl_GS-Copy1-IMPR` (8, helpers 4-6) | ready |
+| S11 | `Figures_SI/boxmap_index_numbers.png` | `s11_boxmap.py` | `plot_cumpsd_ratio-scatter` map panel (via S2; standalone since 2026-12-10) | ready — wave-3 split from S2 panel (a) (author-approved); the box-index definitions map |
 
 Also produced by the slope notebook but not referenced by the paper (removed
 from the paper repo in the 2026-11-24 tidy): `slope_season_model_winter_50-150`
@@ -106,6 +107,51 @@ reproduces every ratio-scatter R2 exactly and the sections block verbatim).
 
 ## NOTES — quirks resolved / kept (paper-impacting items for contreras-m)
 
+- **Wave-3 round — DONE (2026-12-10, author-approved)**: third wave, fixing
+  the author's 14 review comments on the review-fix figures. (1) Fig1: the
+  spectra panels move to the top row — (a) Annual mean, (b) Winter/Summer
+  ratio — and the map becomes the bottom panel (c); the SWOT curve is drawn
+  thicker than the models in (a)/(b) (figstyle.SWOT_LW = 3.0 vs base 2.0);
+  the Agulhas map insets go back to 0.08 (figstyle.INSET_SIZE_AG; the
+  author found 0.065 "a bit small" — S10/GS keeps 0.065, its row pitch is
+  the binding constraint). (2) Fig2: the SCATTERS are the top block (a)-(j)
+  — with model names in the titles now — and the SECTIONS the bottom block
+  (k)-(v); the two section colorbars span the full row height; the Latitude
+  colorbar sits in the block gap, its position tuned against the vector
+  layer (pdfplumber: bar top 4.4 pt below the bottom row's "SWOT" x-label
+  ink, label 13 pt clear of the (k)/(m)/(n) titles; the first attempt
+  overlapped the labels, the second the titles — three renders to converge).
+  (3) Fig4: CMAP_SLOPE = viridis_r (small slopes = yellow), (g)/(h) taller
+  (gridspec height_ratios [1,1,1,1.3]), the two per-panel legends replaced
+  by ONE figure-level legend below the pair, SWOT lw 2.5 vs 1.5, hspace
+  0.3 -> 0.42 (the taller bottom row had brought the map titles within
+  0.2 pt of the row-above's gridline labels; probe-verified 0 pairs after).
+  (4) The STD twins S7/S9 get their own perceptually-uniform colormap
+  (figstyle.CMAP_STD = cividis, via a new plot_fig cmap param) so they
+  cannot be confused with the slope maps — the author's comment listed S7
+  with the slope maps, but S7 is Std-of-slope; grouping by quantity was
+  the approved reading. (5) **S1 BUG FIX (the round's headline)**: the
+  "Mean" curve inherited from notebook cell 11 was GLO12, not the GEOMAR
+  3-year mean — cell 11 reuses cell 10's 7-key model list but plots column
+  0; GEOMAR is column 5. This is exactly the author's "the mean is always
+  below each year at fine scales" observation (GLO12 sits below GEOMAR at
+  fine scales); the "season pollution" hypothesis was numerically excluded
+  first (each panel's mean reads only that panel's season; the GEOMAR mean
+  weaves between the years at every grid point — verified in-figure after
+  the fix, with the Mean drawn on top: the interannual spread is
+  sub-linewidth, so the notebook's draw order hid the mean completely).
+  The committed notebook carries the same bug — contreras-m notified via
+  PR #13. (6) S2: the box map (former panel a) becomes the standalone
+  Figure S11 (`s11_boxmap.py`); S2 keeps the 10 ratio scatters, relettered
+  (a)-(j), colorbar below the block. Verification: pytest 29 green; vector/
+  text-layer probes (fig2 colorbar geometry, fig4 0 collision pairs); S1
+  numeric assert (mean = GEOMAR-only value 5.098e-4 at 50 km, weaves
+  between years); OCR subagent checklist PASS on all 9 regenerated figures
+  (colormaps confirmed by pixel-profile matching: cividis for S7/S9,
+  viridis_r for S8); contact sheets `figure_runs/wave3-20261210/`.
+  Paper: figures + captions + refs synced (fig:agulhas a->c/b->a/c->b,
+  fig:cumspect d-f->n-p/j-l->t-v/g-i->q-s/m--v->a--j, S2i->S2h, S2a->S11,
+  new S11 block in si_template_2019.tex).
 - **Review-fix round — DONE (2026-12-09, author-approved)**: second wave of
   the harmonization, fixing the author's review comments on the regenerated
   figures. (1) ONE wavelength-axis convention paper-wide: the heatmaps

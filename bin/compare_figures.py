@@ -54,6 +54,7 @@ FIGURE_MAP = {
     "Figures_SI/slope_season_model_summer_50-150.pdf": "slope_onl",
     "Figures_SI/std_slope_season_model_summer_50-150.pdf": "slope_onl",
     "Figures_SI/NATL_modelsswot_detided.png": "GS",
+    "Figures_SI/boxmap_index_numbers.png": "boxmap",
 }
 FIGURE_LABEL = {p: lbl for lbl, p in {
     "Fig1": "Figures/agulhas_modelsswot.png",
@@ -70,6 +71,7 @@ FIGURE_LABEL = {p: lbl for lbl, p in {
     "S8": "Figures_SI/slope_season_model_summer_50-150.pdf",
     "S9": "Figures_SI/std_slope_season_model_summer_50-150.pdf",
     "S10": "Figures_SI/NATL_modelsswot_detided.png",
+    "S11": "Figures_SI/boxmap_index_numbers.png",
 }.items()}
 FIGURE_MAP_LABEL = {path: FIGURE_LABEL[path] for path in FIGURE_MAP}
 
@@ -89,6 +91,7 @@ SCRIPT_OF = {
     "Figures_SI/slope_season_model_summer_50-150.pdf": "s8_slope_summer.py",
     "Figures_SI/std_slope_season_model_summer_50-150.pdf": "s9_std_slope_summer.py",
     "Figures_SI/NATL_modelsswot_detided.png": "s10_natl_detided.py",
+    "Figures_SI/boxmap_index_numbers.png": "s11_boxmap.py",
 }
 
 
@@ -292,6 +295,8 @@ def main() -> int:
     for ref_rel, slug in FIGURE_MAP.items():
         if slug is None:
             continue
+        if not (args.paper_root / ref_rel).exists():
+            continue  # not yet synced (e.g. a new figure's first render)
         refs.setdefault(slug, []).append((ref_rel, FIGURE_MAP_LABEL[ref_rel],
                                           load_image(args.paper_root / ref_rel)))
     for slug in refs:

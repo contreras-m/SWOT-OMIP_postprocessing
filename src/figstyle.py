@@ -80,18 +80,29 @@ def model_style(keys):
 
 PSD_YLABEL = "PSD [m$^2$/(cy/km)]"
 
-INSET_SIZE = 0.065
+# Wave-3 round (2026-12-10, author-approved): the inset size is per variant
+# again -- the author found the Agulhas insets "a bit small" (S10 is fine).
+# AG (Fig 1c, row pitch ~124 pt) goes back to 0.08; GS (S10, pitch ~96 pt)
+# keeps the review-fix size, which was measured against the S10 text layer:
+# at 0.08 the two bands overprint by 8 pt; at 0.07 the band gap is 1.3 pt
+# (< the 2 pt target); at 0.065 it is ~5.6 pt.
+INSET_SIZE_AG = 0.08
+INSET_SIZE_GS = 0.065
 INSET_WAVELENGTH_TICKS = np.array([50, 150, 500])
 
-# Review-fix round (2026-12-09, author-approved): both tick bands are shown
-# in the map insets again (xtick_show=True). Sizing against the S10 text
-# layer: at 0.08 the two bands overprint by 8 pt; at 0.07 the band gap is
-# 1.3 pt (< the 2 pt target); at 0.065 (the original GS inset size) it is
-# ~5.6 pt -- kept.
+# SWOT line emphasis (wave-3, author-approved): the observational reference
+# is drawn thicker than the models in the Fig 1 spectra panels (base lw 2).
+# Fig 4 g/h use their own 2.5-vs-1.5 pair (see fig4_winterslope_zonal.py).
+SWOT_LW = 3.0
 
 S1_YEAR_COLORS = ["#000000", "#0072B2", "#E69F00", "#009E73"]  # Mean, 2021, 2022, 2023 (Okabe-Ito)
 
-CMAP_SLOPE = "viridis"   # Fig 4 a-f, S7-S9 slope / std maps (replaces the hsv rainbow)
+# Wave-3 round (2026-12-10, author-approved): the slope maps read shallow =
+# yellow (viridis_r: small slopes get the perceptually brightest end), and
+# the two STD maps get their own perceptually-uniform colormap (cividis) so
+# they cannot be confused with the slope maps at a glance.
+CMAP_SLOPE = "viridis_r"  # slope maps: Fig 4 a-f, S8
+CMAP_STD = "cividis"     # std-of-slope maps: S7, S9
 CMAP_RATIO = "seismic"   # diverging maps (Fig 2/S3 sections, Fig 3/S5, S4/S6 ratio maps)
 
 CUM_RATIO_CBAR = "Winter/summer ratio"

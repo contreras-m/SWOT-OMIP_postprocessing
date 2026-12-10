@@ -41,6 +41,7 @@ FIGURE_LABEL = {
     "S8": "Figures_SI/slope_season_model_summer_50-150.pdf",
     "S9": "Figures_SI/std_slope_season_model_summer_50-150.pdf",
     "S10": "Figures_SI/NATL_modelsswot_detided.png",
+    "S11": "Figures_SI/boxmap_index_numbers.png",
 }
 
 SCRIPT_OF = {
@@ -50,7 +51,7 @@ SCRIPT_OF = {
     "S3": "s3_cumsd_ratio_tides.py", "S4": "s4_cumratio_map.py", "S5": "s5_meanlat_summer.py",
     "S6": "s6_ratioslope.py", "S7": "s7_std_slope_winter.py",
     "S8": "s8_slope_summer.py", "S9": "s9_std_slope_summer.py",
-    "S10": "s10_natl_detided.py",
+    "S10": "s10_natl_detided.py", "S11": "s11_boxmap.py",
 }
 
 

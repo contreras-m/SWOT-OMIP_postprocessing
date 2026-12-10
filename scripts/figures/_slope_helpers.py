@@ -128,14 +128,20 @@ def load_slope_maps(read, selected, north_boxes, south_boxes):
     return m_slopeW2, m_slopeS2, s_slopeW2, s_slopeS2
 
 
-def plot_fig(ax, imodel, lon_edges, lat_edges, ZW, valmin, valmax, model, posx, posy, abc):
+def plot_fig(ax, imodel, lon_edges, lat_edges, ZW, valmin, valmax, model, posx, posy, abc,
+             cmap=None):
     """Notebook cell 4 (slope map helper).
 
     Review-fix round (2026-12-09, author-approved): contourf + hsv rainbow
     (levels every 0.25) replaced by pcolormesh + viridis (figstyle.CMAP_SLOPE,
     vmin/vmax continuous) so Fig 4 a-f / S7 / S8 / S9 render like the S4/S6
     pcolormesh maps; the scripts' colorbar calls, tick sets and value ranges
-    are unchanged."""
+    are unchanged.
+
+    Wave-3 round (2026-12-10, author-approved): the default colormap becomes
+    figstyle.CMAP_SLOPE (viridis_r: small slopes = yellow), and the std maps
+    (S7/S9) pass their own figstyle.CMAP_STD (cividis) so the two std twins
+    cannot be confused with the slope maps at a glance."""
     ax[posx, posy].add_feature(cfeature.COASTLINE)
     ax[posx, posy].add_feature(cfeature.LAND, facecolor="lightgray")
     mesh = ax[posx, posy].pcolormesh(
@@ -143,7 +149,7 @@ def plot_fig(ax, imodel, lon_edges, lat_edges, ZW, valmin, valmax, model, posx, 
         lat_edges,
         np.squeeze((ZW[imodel, :, :])),
         vmin=valmin, vmax=valmax,
-        cmap=CMAP_SLOPE,
+        cmap=cmap if cmap is not None else CMAP_SLOPE,
         transform=ccrs.PlateCarree()
     )
     ax[posx, posy].set_title(abc + model[imodel])

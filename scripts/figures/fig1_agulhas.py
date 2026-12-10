@@ -19,13 +19,22 @@ _common + the vendored plot_psd.
 
 Review-fix round (2026-12-09, author-approved): the three spectra panels
 (b)/(c)/(d) become TWO panels with identical axes boxes (same width/height,
-same aspect ratio): (b) the ANNUAL-MEAN spectrum -- equal-weight mean of
-the four seasonal means (JFM, AMJ, JAS, OND; two extra load_spectrum calls;
-the seasonal means are box-means, so the annual mean is the mean of the
-four box-mean spectra) -- and (c) the winter/summer ratio (former panel d)
-with a plain-float y axis: ylim [1/3, 3] (log, symmetric about 1), ticks
+same aspect ratio): the ANNUAL-MEAN spectrum -- equal-weight mean of the
+four seasonal means (JFM, AMJ, JAS, OND; two extra load_spectrum calls; the
+seasonal means are box-means, so the annual mean is the mean of the four
+box-mean spectra) -- and the winter/summer ratio (former panel d) with a
+plain-float y axis: ylim [1/3, 3] (log, symmetric about 1), ticks
 [1/3, 1/2, 1, 2, 3] labelled "1/3","1/2","1","2","3" (no 10^n offsets),
 grey dotted y=1 line.
+
+Wave-3 round (2026-12-10, author-approved): the two spectra panels move to
+the TOP row as (a) Annual mean / (b) Winter-Summer (identical boxes kept)
+and the map becomes the bottom panel (c) -- the general picture is read
+first, the regional detail below. The SWOT curve is drawn thicker than the
+models in (a)/(b) (figstyle.SWOT_LW = 3.0 vs the plot_psd base 2.0) as the
+observational reference; the map insets go back to the AG size 0.08
+(figstyle.INSET_SIZE_AG; the committed 0.065 had left "a bit small" maps,
+per-variant sizes restored in _region_helpers).
 """
 
 import argparse
@@ -41,8 +50,16 @@ import numpy as np
 
 import position_function as pf
 import plot_psd1Xglobal1 as pp2X
-from figstyle import model_style
+from figstyle import SWOT_LW, model_style
 from _region_helpers import load_spectrum, plot_boxspectrum, reader_from
+
+
+def _thicken_swot(ax):
+    """Wave-3 (author-approved): SWOT = the observational reference, drawn
+    thicker than the models in the Fig 1 spectra panels."""
+    for ln in ax.get_lines():
+        if ln.get_label() == "SWOT":
+            ln.set_linewidth(SWOT_LW)
 
 
 def main() -> None:
@@ -61,27 +78,27 @@ def main() -> None:
     north_boxes, south_boxes = pf.position_boxes_northsouth(_common.GEOJSON)
 
     fig = plt.figure(figsize=(12, 13))
-    plot_boxspectrum(fig, region_boxes, models, modellabel, regcoordA, selected,
-                     '(a) Agulhas Region', north_boxes, south_boxes, colors, lst,
-                     read, box_legend=5)
 
+    # wave-3: spectra panels on the top row; map (bottom panel c) is drawn
+    # first to keep the notebook's inset-placement mechanics unchanged.
     Wl = np.array([50, 100, 200, 300, 500])
     FbS_A, FbW_A, FbS_Ay, FbW_Ay = load_spectrum(read, region_boxes, models,
                                                   'JFM', 'JAS', Wl)
     FbOND_A, FbAMJ_A, _, _ = load_spectrum(read, region_boxes, models,
-                                           'AMJ', 'OND', Wl)
+                                            'AMJ', 'OND', Wl)
     FbAnn_A = (FbW_A + FbS_A + FbAMJ_A + FbOND_A) / 4
 
-    ax1 = fig.add_axes([0.15, 0.11, 0.3, 0.28])
-    pp2X.plot_psd(ax1, 1 / Wl, FbAnn_A.T, unit="m2", psd_labels=modellabel, title="(b) Annual mean",
+    ax1 = fig.add_axes([0.15, 0.60, 0.3, 0.28])
+    pp2X.plot_psd(ax1, 1 / Wl, FbAnn_A.T, unit="m2", psd_labels=modellabel, title="(a) Annual mean",
                   savefig=False, plot_transparent=False, legend=False, colors=colors, lsts=lst,
                   wavelength_ticks=Wl, xlabel_upper=True, xlabel_lower=True)
     ax1.set_ylim([1e-5, 1e1])
+    _thicken_swot(ax1)
 
     Ra_A = FbS_A / FbW_A
-    ax2 = fig.add_axes([0.55, 0.11, 0.3, 0.28])
+    ax2 = fig.add_axes([0.55, 0.60, 0.3, 0.28])
     pp2X.plot_psd(ax2, 1 / Wl, Ra_A.T, unit="m2", psd_labels=modellabel,
-                  title="(c) Winter/Summer", wavelength_ticks=np.array(Wl), savefig=False,
+                  title="(b) Winter/Summer", wavelength_ticks=np.array(Wl), savefig=False,
                   plot_transparent=False, slope=False, legend=None, colors=colors,
                   ylabelname="Ratio", lsts=lst, xlabel_upper=True, xlabel_lower=True)
     ax2.set_ylim([1 / 3, 3])
@@ -89,6 +106,11 @@ def main() -> None:
     ax2.set_yticklabels(["1/3", "1/2", "1", "2", "3"])
     ax2.yaxis.set_minor_formatter(NullFormatter())
     ax2.axhline(y=1, linestyle='dotted', linewidth=2, color="slategrey")
+    _thicken_swot(ax2)
+
+    plot_boxspectrum(fig, region_boxes, models, modellabel, regcoordA, selected,
+                     '(c) Agulhas Region', north_boxes, south_boxes, colors, lst,
+                     read, box_legend=5)
 
     save(fig, cfg, "agulhas_modelsswot")
     print(f"done ({cfg.reads} spectra reads)")

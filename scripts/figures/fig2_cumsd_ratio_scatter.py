@@ -54,6 +54,13 @@ Review-fix round (2026-12-09, author-approved): the section wavelength x
 axes are inverted (wavelength decreasing with x, the PSD-panel convention
 adopted paper-wide) and carry the same light dashed grid as the scatter
 panels.
+
+Wave-3 round (2026-12-10, author-approved): the two blocks swap -- the
+SCATTERS are the top block (a)-(j) and the SECTIONS the bottom block
+(k)-(v), so the model-vs-SWOT comparison is read before the zonal
+statistics; the scatter panel titles now name the model ("(a) LLC4320",
+as the section titles always did), and the two section colorbars span the
+full row height (the same full-row-height fix as the S3 trio).
 """
 
 import argparse
@@ -144,9 +151,73 @@ def main() -> None:
     latmax = latc.max()
 
     model = ["GLO12", "GLO36", "NOC12", "NOC025", "LLC4320", "SWOT"]
-    letters = ["(m)", "(n)", "(o)", "(p)", "(q)", "(r)", "(s)", "(t)", "(u)", "(v)"]
+    letters = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)", "(h)", "(i)", "(j)"]
 
     fig = plt.figure(figsize=(14, 13.5))
+
+    # wave-3: scatters on TOP (a-j), sections BELOW (k-v); the Latitude
+    # colorbar sits in the 0.45..0.55 gap between the blocks.
+    gs_scatters = fig.add_gridspec(
+        2, 5,
+        hspace=0.4,
+        wspace=0.4,
+        left=0.08,
+        right=0.99,
+        top=0.97,
+        bottom=0.55
+    )
+
+    ax = np.empty((2, 5), dtype=object)
+
+    for i in range(2):
+        for j in range(5):
+            ax[i, j] = fig.add_subplot(gs_scatters[i, j])
+
+    imodel = 4
+    sc0 = plot_scatter_cumspectrum_pooled_lat(ax[0, 0], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
+                                              latc, latmin, latmax, " ", model[imodel], letters[0] + " " + model[imodel])
+    imodel = 1
+    sc1 = plot_scatter_cumspectrum_pooled_lat(ax[0, 1], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
+                                              latc, latmin, latmax, " ", model[imodel], letters[1] + " " + model[imodel])
+    imodel = 0
+    sc2 = plot_scatter_cumspectrum_pooled_lat(ax[0, 2], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
+                                              latc, latmin, latmax, " ", model[imodel], letters[2] + " " + model[imodel])
+    imodel = 2
+    sc3 = plot_scatter_cumspectrum_pooled_lat(ax[0, 3], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
+                                              latc, latmin, latmax, " ", model[imodel], letters[3] + " " + model[imodel])
+    imodel = 3
+    sc4 = plot_scatter_cumspectrum_pooled_lat(ax[0, 4], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
+                                              latc, latmin, latmax, " ", model[imodel], letters[4] + " " + model[imodel])
+
+    imodel = 4
+    sc0L = plot_scatter_cumspectrum_pooled_lat(ax[1, 0], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
+                                               latc, latmin, latmax, "SWOT", model[imodel], letters[5] + " " + model[imodel])
+    imodel = 1
+    sc1L = plot_scatter_cumspectrum_pooled_lat(ax[1, 1], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
+                                               latc, latmin, latmax, "SWOT", model[imodel], letters[6] + " " + model[imodel])
+    imodel = 0
+    sc2L = plot_scatter_cumspectrum_pooled_lat(ax[1, 2], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
+                                               latc, latmin, latmax, "SWOT", model[imodel], letters[7] + " " + model[imodel])
+    imodel = 2
+    sc3L = plot_scatter_cumspectrum_pooled_lat(ax[1, 3], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
+                                               latc, latmin, latmax, "SWOT", model[imodel], letters[8] + " " + model[imodel])
+    imodel = 3
+    sc4L = plot_scatter_cumspectrum_pooled_lat(ax[1, 4], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
+                                               latc, latmin, latmax, "SWOT", model[imodel], letters[9] + " " + model[imodel])
+
+    p_row0 = ax[0, 0].get_position()
+    p_row1 = ax[1, 0].get_position()
+
+    fig.text(0.010, p_row0.y0 + 0.5 * p_row0.height, '50-150 km', ha='center', fontsize=FS.band, rotation=90, va='center')
+    fig.text(0.010, p_row1.y0 + 0.5 * p_row1.height, '150-350 km', ha='center', fontsize=FS.band, rotation=90, va='center')
+
+    # wave-3: y tuned against the vector layer (pdfplumber, 2026-12-10):
+    # the bar top stays ~4 pt below the bottom scatter row's "SWOT" x-label
+    # ink, and the "Latitude" label keeps ~15 pt clear of the (k)/(m)/(n)
+    # section titles.
+    cbar_ax = fig.add_axes([0.12, 0.50, .8, 0.01])
+    cbar = fig.colorbar(sc0, cax=cbar_ax, orientation='horizontal', fraction=0.02, extend='both')
+    cbar.set_label("Latitude")
 
     gs_sections = fig.add_gridspec(
         2, 6,
@@ -154,8 +225,8 @@ def main() -> None:
         wspace=0.5,
         left=0.07,
         right=0.90,
-        top=0.97,
-        bottom=0.47
+        top=0.44,
+        bottom=0.03
     )
 
     ax_new = np.empty((2, 6), dtype=object)
@@ -198,40 +269,40 @@ def main() -> None:
     ax_new[0, 0].set_ylabel("Latitude")
     ax_new[0, 0].set_xlim([50, 420])
     ax_new[0, 0].set_ylim([-60, 60])
-    ax_new[0, 0].set_title("(a) " + model[imodel])
+    ax_new[0, 0].set_title("(k) " + model[imodel])
 
     imodel = 4
     pc = ax_new[0, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 1].set_xlim([50, 420])
     ax_new[0, 1].set_ylim([-60, 60])
-    ax_new[0, 1].set_title("(b) " + model[imodel])
+    ax_new[0, 1].set_title("(l) " + model[imodel])
 
     imodel = 1
     pc = ax_new[0, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 2].set_ylim([-60, 60])
     ax_new[0, 2].set_xlim([50, 420])
-    ax_new[0, 2].set_title("(c) " + model[imodel])
+    ax_new[0, 2].set_title("(m) " + model[imodel])
 
     imodel = 0
     pc = ax_new[0, 3].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 3].set_xlim([50, 420])
     ax_new[0, 3].set_ylim([-60, 60])
-    ax_new[0, 3].set_title("(d) " + model[imodel])
+    ax_new[0, 3].set_title("(n) " + model[imodel])
 
     imodel = 2
     pc = ax_new[0, 4].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 4].set_xlim([50, 420])
     ax_new[0, 4].set_ylim([-60, 60])
-    ax_new[0, 4].set_title("(e) " + model[imodel])
+    ax_new[0, 4].set_title("(o) " + model[imodel])
 
     imodel = 3
     pc = ax_new[0, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fmean[:, :, imodel]).T, norm=norm, shading='nearest', cmap=CMAP_RATIO)
     ax_new[0, 5].set_xlim([50, 420])
     ax_new[0, 5].set_ylim([-60, 60])
-    ax_new[0, 5].set_title("(f) " + model[imodel])
+    ax_new[0, 5].set_title("(p) " + model[imodel])
 
     p_top = ax_new[0, 0].get_position()
-    cbar_ax = fig.add_axes([0.92, p_top.y0 + 0.5 * p_top.height - 0.05, .01, 0.1])
+    cbar_ax = fig.add_axes([0.92, p_top.y0, .01, p_top.height])
     cbar = fig.colorbar(pc, cax=cbar_ax, orientation='vertical', fraction=0.02, extend='both')
     cbar.set_label(CUM_RATIO_CBAR)
 
@@ -243,45 +314,45 @@ def main() -> None:
     ax_new[1, 0].set_xlabel("Wavelength [km]")
     ax_new[1, 0].set_xlim([50, 420])
     ax_new[1, 0].set_ylim([-60, 60])
-    ax_new[1, 0].set_title("(g) " + model[imodel])
+    ax_new[1, 0].set_title("(q) " + model[imodel])
 
     imodel = 4
     pc = ax_new[1, 1].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 1].set_xlabel("Wavelength [km]")
     ax_new[1, 1].set_xlim([50, 420])
     ax_new[1, 1].set_ylim([-60, 60])
-    ax_new[1, 1].set_title("(h) " + model[imodel])
+    ax_new[1, 1].set_title("(r) " + model[imodel])
 
     imodel = 1
     pc = ax_new[1, 2].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 2].set_xlabel("Wavelength [km]")
     ax_new[1, 2].set_ylim([-60, 60])
     ax_new[1, 2].set_xlim([50, 420])
-    ax_new[1, 2].set_title("(i) " + model[imodel])
+    ax_new[1, 2].set_title("(s) " + model[imodel])
 
     imodel = 0
     pc = ax_new[1, 3].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 3].set_xlabel("Wavelength [km]")
     ax_new[1, 3].set_xlim([50, 420])
     ax_new[1, 3].set_ylim([-60, 60])
-    ax_new[1, 3].set_title("(j) " + model[imodel])
+    ax_new[1, 3].set_title("(t) " + model[imodel])
 
     imodel = 2
     pc = ax_new[1, 4].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 4].set_xlim([50, 420])
     ax_new[1, 4].set_ylim([-60, 60])
     ax_new[1, 4].set_xlabel("Wavelength [km]")
-    ax_new[1, 4].set_title("(k) " + model[imodel])
+    ax_new[1, 4].set_title("(u) " + model[imodel])
 
     imodel = 3
     pc = ax_new[1, 5].pcolormesh((1 / Wl), latpos, np.squeeze(Fstd[:, :, imodel]).T, vmin=mymin, vmax=mymax, shading='nearest', cmap=CMAP_RATIO)
     ax_new[1, 5].set_xlabel("Wavelength [km]")
     ax_new[1, 5].set_xlim([50, 420])
     ax_new[1, 5].set_ylim([-60, 60])
-    ax_new[1, 5].set_title("(l) " + model[imodel])
+    ax_new[1, 5].set_title("(v) " + model[imodel])
 
     p_bottom = ax_new[1, 0].get_position()
-    cbar_ax = fig.add_axes([0.92, p_bottom.y0 + 0.5 * p_bottom.height - 0.05, .01, 0.1])
+    cbar_ax = fig.add_axes([0.92, p_bottom.y0, .01, p_bottom.height])
     cbar = fig.colorbar(pc, cax=cbar_ax, orientation='vertical', fraction=0.02, extend='both')
     cbar.set_label(CUM_RATIO_STD_CBAR)
 
@@ -291,64 +362,6 @@ def main() -> None:
             ax_new[row, col].invert_xaxis()
             ax_new[row, col].grid(True, ls="--", alpha=0.3)
             ax_new[row, col].set_axisbelow(False)
-
-    gs_scatters = fig.add_gridspec(
-        2, 5,
-        hspace=0.4,
-        wspace=0.4,
-        left=0.08,
-        right=0.99,
-        top=0.33,
-        bottom=0.03
-    )
-
-    ax = np.empty((2, 5), dtype=object)
-
-    for i in range(2):
-        for j in range(5):
-            ax[i, j] = fig.add_subplot(gs_scatters[i, j])
-
-    imodel = 4
-    sc0 = plot_scatter_cumspectrum_pooled_lat(ax[0, 0], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
-                                              latc, latmin, latmax, " ", model[imodel], letters[0])
-    imodel = 1
-    sc1 = plot_scatter_cumspectrum_pooled_lat(ax[0, 1], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
-                                              latc, latmin, latmax, " ", model[imodel], letters[1])
-    imodel = 0
-    sc2 = plot_scatter_cumspectrum_pooled_lat(ax[0, 2], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
-                                              latc, latmin, latmax, " ", model[imodel], letters[2])
-    imodel = 2
-    sc3 = plot_scatter_cumspectrum_pooled_lat(ax[0, 3], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
-                                              latc, latmin, latmax, " ", model[imodel], letters[3])
-    imodel = 3
-    sc4 = plot_scatter_cumspectrum_pooled_lat(ax[0, 4], psdsW[:, imodel], psdsS[:, imodel], psdsW[:, 5], psdsS[:, 5],
-                                              latc, latmin, latmax, " ", model[imodel], letters[4])
-
-    imodel = 4
-    sc0L = plot_scatter_cumspectrum_pooled_lat(ax[1, 0], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
-                                               latc, latmin, latmax, "SWOT", model[imodel], letters[5])
-    imodel = 1
-    sc1L = plot_scatter_cumspectrum_pooled_lat(ax[1, 1], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
-                                               latc, latmin, latmax, "SWOT", model[imodel], letters[6])
-    imodel = 0
-    sc2L = plot_scatter_cumspectrum_pooled_lat(ax[1, 2], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
-                                               latc, latmin, latmax, "SWOT", model[imodel], letters[7])
-    imodel = 2
-    sc3L = plot_scatter_cumspectrum_pooled_lat(ax[1, 3], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
-                                               latc, latmin, latmax, "SWOT", model[imodel], letters[8])
-    imodel = 3
-    sc4L = plot_scatter_cumspectrum_pooled_lat(ax[1, 4], psdsWL[:, imodel], psdsSL[:, imodel], psdsWL[:, 5], psdsSL[:, 5],
-                                               latc, latmin, latmax, "SWOT", model[imodel], letters[9])
-
-    p_row0 = ax[0, 0].get_position()
-    p_row1 = ax[1, 0].get_position()
-
-    fig.text(0.010, p_row0.y0 + 0.5 * p_row0.height, '50-150 km', ha='center', fontsize=FS.band, rotation=90, va='center')
-    fig.text(0.010, p_row1.y0 + 0.5 * p_row1.height, '150-350 km', ha='center', fontsize=FS.band, rotation=90, va='center')
-
-    cbar_ax = fig.add_axes([0.12, 0.40, .8, 0.01])
-    cbar = fig.colorbar(sc0, cax=cbar_ax, orientation='horizontal', fraction=0.02, extend='both')
-    cbar.set_label("Latitude")
 
     save(fig, cfg, "scatter_global_cumspectrum_modelSWOT2_V4_50-350")
     print(f"done ({cfg.reads} spectra reads)")
