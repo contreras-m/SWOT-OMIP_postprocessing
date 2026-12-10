@@ -57,6 +57,14 @@ and the light dashed grid; the shared colorbar becomes a manual thin cax at
 the right edge placed from the trio geometry -- the former colorbar stole
 space from the trio row, which made the bottom row visibly narrower than
 the scatter rows.
+
+Wave-4 round (2026-12-10, author-approved): the box-index colorbar (the
+same thin horizontal nipy_spectral bar + label as S2) is added RIGHT BELOW
+the (a)-(d) scatter block; the outer hspace widens 0.28 -> 0.58 and the
+figure grows 8.0 -> 8.4 in so the bar + ticks + label stack clears both
+the "SWOT" x labels and the (e)-(g) titles (the first placement, hspace
+0.38, clipped the x labels and overprinted the "(f) GLO36" title --
+measured on the PDF text layer and re-verified after this fix).
 """
 
 import argparse
@@ -72,7 +80,7 @@ import numpy as np
 import matplotlib.colors as mcolors
 
 import position_function as pf
-from figstyle import CMAP_RATIO, CUM_RATIO_CBAR, FS
+from figstyle import BOX_INDEX_CBAR, CMAP_RATIO, CUM_RATIO_CBAR, FS
 from _region_helpers import reader_from
 from _cumsd_helpers import load_latindex, plot_spectral_scatter, remap, season_cum, season_spec
 
@@ -118,12 +126,17 @@ def main() -> None:
     valmin = 0
     valmax = 2
 
-    fig = plt.figure(figsize=(12, 8))
+    fig = plt.figure(figsize=(12, 8.4))
 
     outer = fig.add_gridspec(
         2, 1,
         height_ratios=[2, 1.5],
-        hspace=0.28
+        # wave-4: 0.28 -> 0.58 and the figure grows 8.0 -> 8.4 in -- room
+        # for the box-index colorbar stack (bar + ticks + label, ~44 pt
+        # below the "SWOT" x labels) between the scatter block and the
+        # (e)-(g) titles, while the panels keep ~97% of their size
+        # (verified against the PDF text layer).
+        hspace=0.58
     )
 
     gs_middle = outer[0].subgridspec(
@@ -224,6 +237,16 @@ def main() -> None:
     cbar_ax = fig.add_axes([0.92, p_trio.y0, 0.01, p_trio.height])
     cbar = fig.colorbar(pc, cax=cbar_ax, orientation='vertical', fraction=0.03, extend='both')
     cbar.set_label(CUM_RATIO_CBAR)
+
+    # wave-4 (author-approved): box-index colorbar, the same thin horizontal
+    # bar + label as S2, right below the (a)-(d) scatter block -- placed
+    # from the scatter geometry: y = row-1 axes bottom minus the x-label
+    # extent and a ~6 pt clearance (text-layer verified); x spans the full
+    # scatter block (both columns).
+    p_row1_r = ax[1, 1].get_position()
+    cax_box = fig.add_axes([p_row1.x0, p_row1.y0 - 0.077, p_row1_r.x1 - p_row1.x0, 0.01])
+    cbar_box = fig.colorbar(sc0, cax=cax_box, orientation='horizontal', fraction=0.02, extend='both')
+    cbar_box.set_label(BOX_INDEX_CBAR)
 
     save(fig, cfg, "scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350")
     print(f"done ({cfg.reads} spectra reads)")

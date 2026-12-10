@@ -11,10 +11,13 @@ family, per AGU's sans-serif figure guidance); panel titles and panel letters
 12 bold; axis labels 10; tick labels 9 (7 inside the tiny map insets); legend
 9; rotated band labels 12; in-panel annotations 9 bold; box-index digits 6.
 
-Canonical model colors/linestyles for every LINE plot (Fig 1 a-d, Fig 4 g/h,
-S10 insets): GLO36 = #3CB44B dashed, GLO36-DETIDED = lime solid; the tidal
-runs (GLO36, LLC4320) are dashed, the data-assimilation run (GLO12)
-dash-dotted, the free-running non-tidal runs solid.
+Canonical model colors/linestyles for every LINE plot (Fig 1, Fig 4 g/h,
+S10 insets) -- wave-4 palette (2026-12-10, author-approved): the full
+Okabe-Ito colorblind-safe set carries model identity (all curves SOLID,
+so Fig 1 needs no linestyle coding); the only linestyle left is the
+GLO36 pair -- GLO36 solid, GLO36-DETIDED dashed, same green -- on
+Fig 4 g/h and the S10 insets. SWOT stays black and is drawn thicker in
+Fig 1 (SWOT_LW).
 
 widetrax note: when the widetrax>=1.2 import swap retires the vendored
 plot_psd1Xglobal1.py, carry these constants upstream with it.
@@ -59,13 +62,13 @@ def apply_style():
 
 
 MODELS = {
-    "GLO12V4": {"label": "GLO12", "color": "#E6194B", "linestyle": "dashdot"},
-    "GLO36V1": {"label": "GLO36", "color": "#3CB44B", "linestyle": "dashed"},
-    "GLO36V1NOTIDE": {"label": "GLO36-DETIDED", "color": "#00FF00", "linestyle": "solid"},
-    "NOC12": {"label": "NOC12", "color": "#FFE119", "linestyle": "solid"},
-    "NOC025": {"label": "NOC025", "color": "#4363D8", "linestyle": "solid"},
-    "LLC4320": {"label": "LLC4320", "color": "#FFC0CB", "linestyle": "dashed"},
-    "GEOMAR": {"label": "GEOMAR", "color": "#F58231", "linestyle": "solid"},
+    "GLO12V4": {"label": "GLO12", "color": "#0072B2", "linestyle": "solid"},
+    "GLO36V1": {"label": "GLO36", "color": "#009E73", "linestyle": "solid"},
+    "GLO36V1NOTIDE": {"label": "GLO36-DETIDED", "color": "#009E73", "linestyle": "dashed"},
+    "NOC12": {"label": "NOC12", "color": "#F0E442", "linestyle": "solid"},
+    "NOC025": {"label": "NOC025", "color": "#56B4E9", "linestyle": "solid"},
+    "LLC4320": {"label": "LLC4320", "color": "#CC79A7", "linestyle": "solid"},
+    "GEOMAR": {"label": "GEOMAR", "color": "#E69F00", "linestyle": "solid"},
     "SWOT": {"label": "SWOT", "color": "#000000", "linestyle": "solid"},
 }
 

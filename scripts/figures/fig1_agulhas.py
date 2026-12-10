@@ -35,6 +35,11 @@ models in (a)/(b) (figstyle.SWOT_LW = 3.0 vs the plot_psd base 2.0) as the
 observational reference; the map insets go back to the AG size 0.08
 (figstyle.INSET_SIZE_AG; the committed 0.065 had left "a bit small" maps,
 per-variant sizes restored in _region_helpers).
+
+Wave-4 round (2026-12-10, author-approved): the legend order becomes
+SWOT, GEOMAR, then the global models in Fig 2's order (models list
+reordered -- self-consistent through load_spectrum + model_style), and the
+curves switch to the wave-4 figstyle palette (Okabe-Ito, all solid).
 """
 
 import argparse
@@ -70,7 +75,11 @@ def main() -> None:
     read = reader_from(cfg)
 
     # --------------------- notebook cell 10 variables ---------------------
-    models = ["GLO12V4", "GLO36V1", "NOC12", "NOC025", "LLC4320", "GEOMAR", "SWOT"]
+    # Wave-4 legend order (author-approved): SWOT, GEOMAR, then the global
+    # models in Fig 2's order. Order-consistent everywhere downstream
+    # (model_style, load_spectrum columns, inset psds), so the (c) inset
+    # legend reads SWOT-first.
+    models = ["SWOT", "GEOMAR", "LLC4320", "GLO36V1", "GLO12V4", "NOC12", "NOC025"]
     colors, lst, modellabel = model_style(models)
     regcoordA = [0, 50, -50, -20]  # lon_min, lon_max, lat_min, lat_max
 

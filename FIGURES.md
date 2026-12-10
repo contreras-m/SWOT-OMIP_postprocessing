@@ -12,12 +12,14 @@ committed paper figures carried (`*_patched.pdf` / `*_labeled.pdf`). No
 manual finishing anywhere; acceptance is visual (contact sheets) plus this
 manifest.
 
-Style (locked 2026-12-09, layout-harmonization round): one shared style
+Style (locked 2026-12-09, layout-harmonization round; palette updated in the
+2026-12-10 wave-4 round): one shared style
 module, **`src/figstyle.py`**, is the single source of truth for the
 paper-wide typography (DejaVu Sans; panel titles 12 bold, axis labels 10,
 ticks 9, inset ticks 7, legend 9, band labels 12, annotations 9 bold), the
-canonical model color/linestyle map used by every line plot (Fig 1 a-d,
-Fig 4 g/h, S10: GLO36 green dashed, GLO36-DETIDED lime solid), the shared
+canonical model color/linestyle map used by every line plot (Fig 1,
+Fig 4 g/h, S10: the full Okabe-Ito colorblind-safe set, all curves SOLID —
+GLO36 and GLO36-DETIDED share one green, solid vs dashed), the shared
 colorbar label texts, and the map-inset geometry. It is applied on
 `_common` import and read by the vendored `src/plot_psd1Xglobal1.py`, so a
 change there propagates to every figure on the next regeneration. When the
@@ -28,20 +30,20 @@ upstream with it.
 
 | Figure | Paper repo file (tex-referenced) | Producer script | Notebook source (cells) | Status |
 |---|---|---|---|---|
-| Fig 1 | `Figures/agulhas_modelsswot.png` | `fig1_agulhas.py` | `region_plot_spectr_noonl_AG-Copy1-IMPR` (10) | ready — 2026-12-10 wave-3: spectra (a)/(b) on the top row, map at the bottom (c); SWOT curve thicker; AG insets 0.08 again (author-approved) |
+| Fig 1 | `Figures/agulhas_modelsswot.png` | `fig1_agulhas.py` | `region_plot_spectr_noonl_AG-Copy1-IMPR` (10) | ready — 2026-12-10 wave-3: spectra (a)/(b) on the top row, map at the bottom (c); SWOT curve thicker; AG insets 0.08 again (author-approved); 2026-12-10 wave-4: legend order SWOT, GEOMAR, then globals in Fig 2's order; Okabe-Ito palette, all curves solid (author-approved) |
 | Fig 2 | `Figures/scatter_global_cumspectrum_modelSWOT2_V4_50-350.png` | `fig2_cumsd_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,12,13) + `plot_cumpsd_scatterplt_SI` (5,9,10) | ready — 2026-12-03 redesign: scatter block switched to pooled cumulative spectra (former S2 content) with latitude/turbo coloring; map + ratio scatters moved to S2 (author-approved); 2026-12-10 wave-3: scatters on TOP (a-j, titled by model), sections below (k-v), full-height section colorbars (author-approved) |
 | Fig 3 | `Figures/meanlatratio_modelsswot_winter_v2.pdf` | `fig3_meanlat_winter.py` | `plotscale_ratioSWOT_meanlat_V3` (4,6,8,10,12) | ready (needs `data/Rossby_radius.nc`) — 2026-12-02: band statistic mean→median (contaminated boxes would dominate the arithmetic mean; see `data/qc_flagged_boxes.md`, author-approved) |
-| Fig 4 | `Figures/winterslope_season_zonalaverage_V2_50-150.png` | `fig4_winterslope_zonal.py` | `plot_slope_onl_v3+tides` (4,5,7,9,12) | ready — 2026-11-29 redesign: (g)/(h) transposed, latitude on y (author-approved; matches Vergara et al. 2019); 2026-12-10 wave-3: viridis_r (small slopes = yellow), taller (g)/(h), one shared bottom legend, thicker SWOT (author-approved) |
+| Fig 4 | `Figures/winterslope_season_zonalaverage_V2_50-150.png` | `fig4_winterslope_zonal.py` | `plot_slope_onl_v3+tides` (4,5,7,9,12) | ready — 2026-11-29 redesign: (g)/(h) transposed, latitude on y (author-approved; matches Vergara et al. 2019); 2026-12-10 wave-3: viridis_r (small slopes = yellow), taller (g)/(h), one shared bottom legend, thicker SWOT (author-approved); 2026-12-10 wave-4: legend moved up + reordered (SWOT first, DETIDED after GLO36), (g)/(h) x-labels = "Spectral slope (winter/summer)", Okabe-Ito palette (author-approved) |
 | S1 | `Figures_SI/agulhas_spectrum_geomarperyear.png` | `s1_agulhas_geomar_peryear.py` | AG notebook (11) | ready — 2026-12-10 wave-3 BUG FIX: "Mean" was GLO12 (notebook cell 11 plots column 0 of the 7-model list), now the GEOMAR 3-yr mean drawn on top (author-approved; see NOTES) |
 | S2 | `Figures_SI/boxmap_cumratio_scatter_modelSWOT2_150-350.png` | `s2_boxmap_ratio_scatter.py` | `plot_cumpsd_ratio-scatter` (5,7,9,10,12,13) | ready — 2026-12-03 redesign: box map (a) + ratio scatters (b)-(k) relocated from Fig 2 (author-approved); 2026-12-10 wave-3: map split out to S11, scatters relettered (a)-(j) (author-approved) |
-| S3 | `Figures_SI/scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350.png` | `s3_cumsd_ratio_tides.py` | `plot_cumpsd_ratio-scatter` (5,7,12,15,16,17) | ready — 2026-11-29 redesign: sections transposed (latitude on y) + panel letters fixed to match the caption (author-approved) |
+| S3 | `Figures_SI/scatter_global_cumration_modelSWOT2_V2_tidesv2_150-350.png` | `s3_cumsd_ratio_tides.py` | `plot_cumpsd_ratio-scatter` (5,7,12,15,16,17) | ready — 2026-11-29 redesign: sections transposed (latitude on y) + panel letters fixed to match the caption (author-approved); 2026-12-10 wave-4: box-index colorbar added below (a)-(d) (author-approved); figure 12x8.4, outer hspace 0.58 |
 | S4 | `Figures_SI/cumspectrumratio_model_50-150.pdf` | `s4_cumratio_map.py` | `plot_cumratio_map` (contreras-m upload 9886daf: cells 4,6,8,10) | ready — caption updated to (a-f) in the paper repo (2026-11-25) |
 | S5 | `Figures_SI/meanlatratio_modelsswot_summer_v2.pdf` | `s5_meanlat_summer.py` | plotscale (4,6,8,10,13) | ready (Rossby) — 2026-12-02: band statistic mean→median (see Fig 3 row, `data/qc_flagged_boxes.md`) |
 | S6 | `Figures_SI/ratioslope_season_model_50-150.pdf` | `s6_ratioslope.py` | slope notebook (4,5,7,9,11,13) | ready |
 | S7 | `Figures_SI/std_slope_season_model_winter_50-150.pdf` | `s7_std_slope_winter.py` | slope notebook (4,5,7,9,15) | ready — 2026-12-10 wave-3: cividis (figstyle.CMAP_STD), distinct from the slope maps' viridis_r (author-approved) |
 | S8 | `Figures_SI/slope_season_model_summer_50-150.pdf` | `s8_slope_summer.py` | slope notebook (4,5,7,9,16) | ready — 2026-12-10 wave-3: viridis_r (small slopes = yellow; author-approved) |
 | S9 | `Figures_SI/std_slope_season_model_summer_50-150.pdf` | `s9_std_slope_summer.py` | slope notebook (4,5,7,9,17) | ready — 2026-12-10 wave-3: cividis (figstyle.CMAP_STD; author-approved) |
-| S10 | `Figures_SI/NATL_modelsswot_detided.png` | `s10_natl_detided.py` | `region_plot_spectr_noonl_GS-Copy1-IMPR` (8, helpers 4-6) | ready |
+| S10 | `Figures_SI/NATL_modelsswot_detided.png` | `s10_natl_detided.py` | `region_plot_spectr_noonl_GS-Copy1-IMPR` (8, helpers 4-6) | ready — 2026-12-10 wave-4: GLO36 green solid vs GLO36-DETIDED green dashed (the palette swap; author-approved) |
 | S11 | `Figures_SI/boxmap_index_numbers.png` | `s11_boxmap.py` | `plot_cumpsd_ratio-scatter` map panel (via S2; standalone since 2026-12-10) | ready — wave-3 split from S2 panel (a) (author-approved); the box-index definitions map |
 
 Also produced by the slope notebook but not referenced by the paper (removed
@@ -106,6 +108,33 @@ pixel-identical to the pre-redesign output; the 2026-12-03 relocation
 reproduces every ratio-scatter R2 exactly and the sections block verbatim).
 
 ## NOTES — quirks resolved / kept (paper-impacting items for contreras-m)
+
+- **Wave-4 round — DONE (2026-12-10, author-approved)**: fourth wave,
+  fixing the author's 6 comments on the wave-3 figures. (1) Fig 1 legend
+  order: SWOT, GEOMAR, then the global models in Fig 2's order — done by
+  reordering the script's `models` list (self-consistent through
+  load_spectrum + model_style). (2) Fig 4 legend moved up (bbox 0.0 ->
+  0.07; the wave-3 spot left ~70 pt of dead figure below it; final gap to
+  the (g)/(h) x-labels 17.5 pt, text-layer verified) and (3) reordered
+  SWOT, LLC4320, GLO36, GLO36-DETIDED, GLO12, NOC12, NOC025 via a
+  handles-only permutation (plotted curves keep the load_slope_maps column
+  order). (4) Fig 4 (g)/(h) x-labels switch to the colorbar wording
+  "Spectral slope (winter/summer)". (5) S3 gains the S2-style horizontal
+  "Box index" colorbar below the (a)-(d) scatter block — the first
+  placement (hspace 0.38) clipped the "SWOT" x-labels and overprinted the
+  "(f) GLO36" title (pdfplumber-measured), fixed by growing the figure to
+  12x8.4 and hspace 0.58 (final clearances 6.1 pt / 12.9 pt, verified).
+  (6) Model palette: full Okabe-Ito, colorblind-safe, ALL curves solid
+  (GLO12 blue #0072B2, GLO36 green #009E73, GLO36-DETIDED same green
+  DASHED, NOC12 yellow #F0E442, NOC025 sky #56B4E9, LLC4320 reddish
+  purple #CC79A7, GEOMAR orange #E69F00, SWOT black) — the tides/DA/free
+  linestyle coding is retired; the red curves are gone (Fig 1/4/S10
+  re-rendered; Fig 3/S5 have no model curves). OCR checklist PASS x4
+  (legend orders, solid/dashed pair readability, no red/lime pixels,
+  colorbar geometry); word-overlap sweep 0 on all four PDFs; contact
+  sheets `figure_runs/wave4-20261210/` (S10 scores "near-identical" —
+  threshold artifact: the changed curves are a tiny pixel fraction of the
+  map; the palette swap was pixel-verified by the OCR agent).
 
 - **Wave-3 round — DONE (2026-12-10, author-approved)**: third wave, fixing
   the author's 14 review comments on the review-fix figures. (1) Fig1: the

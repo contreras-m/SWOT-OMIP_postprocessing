@@ -47,6 +47,14 @@ the other panel's legend), and the SWOT curve is drawn thicker than the
 models (2.5 vs the 1.5 default) as the observational reference. The maps
 render in figstyle.CMAP_SLOPE (viridis_r since this round: small slopes =
 yellow).
+
+Wave-4 round (2026-12-10, author-approved): the figure-level legend moves
+up (bbox 0.0 -> 0.07 -- the wave-3 spot left ~70 pt of dead figure below
+it) and reads SWOT, then the global models in Fig 2's order with
+GLO36-DETIDED right after GLO36 (handles-only permutation); the (g)/(h)
+x-labels switch to the colorbar wording "Spectral slope (winter/summer)"
+(was the inconsistent "Slope spectra"); curves take the wave-4 figstyle
+palette (Okabe-Ito, all solid except the dashed-green GLO36-DETIDED).
 """
 
 import argparse
@@ -62,7 +70,7 @@ import numpy as np
 import cartopy.crs as ccrs
 
 import position_function as pf
-from figstyle import FS, SLOPE_WINTER_CBAR, model_style
+from figstyle import FS, SLOPE_SUMMER_CBAR, SLOPE_WINTER_CBAR, model_style
 from _region_helpers import reader_from
 from _slope_helpers import load_slope_maps, plot_fig
 
@@ -139,7 +147,7 @@ def main() -> None:
         ax[3, 0].plot(np.nanmean(m_slopeW2[i, :, :], axis=1).T, lat_edges[:-1], label=model[i],
                       color=colors[i], linestyle=lsty[i], linewidth=lw)
     ax[3, 0].set_ylabel("Latitude")
-    ax[3, 0].set_xlabel("Slope spectra")
+    ax[3, 0].set_xlabel(SLOPE_WINTER_CBAR)
     ax[3, 0].set_title('(g) Zonal average slope spectra winter')
     ax[3, 0].set_xlim([1, 8])
     ax[3, 0].set_ylim([-70, 60])
@@ -154,7 +162,7 @@ def main() -> None:
                       color=colors[i], linestyle=lsty[i], linewidth=lw)
     ax[3, 1].set_title('(h) Zonal average slope spectra summer')
     ax[3, 1].set_ylabel("Latitude")
-    ax[3, 1].set_xlabel("Slope spectra")
+    ax[3, 1].set_xlabel(SLOPE_SUMMER_CBAR)
     ax[3, 1].set_xlim([1, 8])
     ax[3, 1].set_ylim([-70, 60])
     ax[3, 1].set_yticks([-60, -40, -20, 0, 20, 40, 60])
@@ -162,10 +170,18 @@ def main() -> None:
     ax[3, 1].axvline(x=4, linestyle=':', linewidth=1)
     ax[3, 1].axvline(x=6, linestyle=':', linewidth=1)
 
+    # wave-4: legend moved up (bbox 0.0 -> 0.07; the wave-3 placement left
+    # ~70 pt of empty figure below it) and reordered to SWOT, then the
+    # global models in Fig 2's order, with GLO36-DETIDED right after
+    # GLO36 -- a HANDLES-ONLY permutation: the plotted curves keep the
+    # load_slope_maps column order (model_keys).
     handles, labels = ax[3, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=len(labels),
+    legend_order = ["SWOT", "LLC4320", "GLO36", "GLO36-DETIDED", "GLO12", "NOC12", "NOC025"]
+    idx = [labels.index(m) for m in legend_order]
+    fig.legend([handles[i] for i in idx], [labels[i] for i in idx],
+               loc="lower center", ncol=len(labels),
                fontsize=FS.legend, framealpha=0.9, columnspacing=1.2,
-               bbox_to_anchor=(0.5, 0.0))
+               bbox_to_anchor=(0.5, 0.07))
 
     save(fig, cfg, "winterslope_season_zonalaverage_V2_50-150")
     print(f"done ({cfg.reads} spectra reads)")
