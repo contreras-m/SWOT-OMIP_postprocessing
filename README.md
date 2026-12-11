@@ -190,13 +190,18 @@ by read-only probing of the stores.
 
 [`bin/flag_contaminated_boxes.py`](bin/flag_contaminated_boxes.py) scans the
 spectra cache and regenerates
-[`data/qc_flagged_boxes.md`](data/qc_flagged_boxes.md) — the single source of
-truth for the paper's flagged-box list (SI Text S3): boxes whose along-track
-spectra are dominated by macrotidal-shelf tides carried at full amplitude by
-the tidal runs on the swaths (Gulf of Alaska; Antarctic shelf/ice fronts) or
-by the winter sea-ice masking of the SWOT spectra in Antarctic embayments.
-The meanlat figures (paper Fig 3 / S5) use the per-band **median** so that a
-single flagged box cannot dominate a zonal band.
+[`data/qc_flagged_boxes.md`](data/qc_flagged_boxes.md) (human table) +
+[`data/qc_flagged_boxes.json`](data/qc_flagged_boxes.json) (machine-readable,
+the single source of truth read by the figure code) — the paper's flagged-box
+list (SI Text S3): boxes whose along-track spectra are dominated by
+macrotidal-shelf tides carried at full amplitude by the tidal runs on the
+swaths (Gulf of Alaska; Antarctic shelf/ice fronts) or by the winter
+sea-ice masking of the SWOT spectra in Antarctic embayments. Flags are
+**season-aware** (per-season M1 ratio rule + hemisphere-aware M2 winter
+collapse; consortium decision 2026-12-07). The meanlat figures
+(paper Fig 3 / S5) compute the per-band **median over the non-flagged
+boxes** — flagged boxes are excluded from the band statistics entirely
+(author-approved 2026-12-10); kept counts are printed at regeneration.
 
 ```bash
 .venv/bin/python3 bin/flag_contaminated_boxes.py

@@ -47,7 +47,9 @@ datasets:
       base: ige/public/swot-omip/LLC4320
     local:
       root: LLC4320_part1
-    note: ige-ping mirror covers cycles 008-016 only (full dataset on DIVE)
+    note: ige-ping mirror covers cycles 008-026 (local mirror split across
+      LLC4320_part1 008-016 + LLC4320_part2 017-026, both uploaded under
+      the same s3 base; verified 2026-12-03)
 
   eINALT100:
     spectra_key: GEOMAR
